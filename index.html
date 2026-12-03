@@ -790,16 +790,64 @@ function build() {
   root.add(fit);
 
   atm.traverse(m => {
-    if (!m.isMesh) return;
+  if (!m.isMesh) return;
 
-    m.material = new THREE.MeshStandardMaterial({
-      color: /key|button|slot/i.test(m.name)
-        ? 0x273a32
-        : 0xbcc7c0,
-      metalness: .35,
-      roughness: .45
+  const n = (m.name || '').toLowerCase();
+
+  let material;
+
+  // 메인 외장 바디
+  if (
+    /upper|lower|body|machine|atm/i.test(n) &&
+    !/screen|display|slot|key|button|card|receipt|cash/i.test(n)
+  ) {
+    material = new THREE.MeshStandardMaterial({
+      color: 0xd8ddd7,     // 아이보리+쿨그레이
+      metalness: 0.18,
+      roughness: 0.58
     });
-  });
+  }
+
+  // 스크린 주변 베젤 / 화면 프레임
+  else if (/display|screen/i.test(n)) {
+    material = new THREE.MeshStandardMaterial({
+      color: 0x24322d,     // 짙은 그린블랙
+      metalness: 0.3,
+      roughness: 0.42
+    });
+  }
+
+  // 버튼 / 키패드 / 옆 버튼들
+  else if (/key|button|keypad/i.test(n)) {
+    material = new THREE.MeshStandardMaterial({
+      color: 0x71817a,
+      metalness: 0.22,
+      roughness: 0.5
+    });
+  }
+
+  // 카드 슬롯 / 현금 배출구 / 영수증 슬롯
+  else if (/slot|card|cash|receipt/i.test(n)) {
+    material = new THREE.MeshStandardMaterial({
+      color: 0x1d2322,
+      metalness: 0.62,
+      roughness: 0.3
+    });
+  }
+
+  // 기본 fallback
+  else {
+    material = new THREE.MeshStandardMaterial({
+      color: 0xcfd5cf,
+      metalness: 0.2,
+      roughness: 0.56
+    });
+  }
+
+  m.material = material;
+  m.castShadow = false;
+  m.receiveShadow = false;
+});
 
   createScreen();
   createPanels();

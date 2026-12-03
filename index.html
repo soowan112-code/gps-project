@@ -22,18 +22,24 @@
 
 html, body {
   margin: 0;
+  padding: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #15231c;
-  color: #fff;
+  background: #17231d;
+  color: white;
   font-family: Arial, sans-serif;
 }
 
 button {
-  cursor: pointer;
   font: inherit;
+  cursor: pointer;
   touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: default;
 }
 
 #stage {
@@ -64,29 +70,29 @@ button {
 }
 
 .chip {
-  background: #10231ee6;
-  border: 1px solid #82b59c66;
-  border-radius: 10px;
-  padding: 10px 12px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid #8bdcb17a;
+  background: #09251fe8;
   font-size: 12px;
 }
 
 #status {
   font-size: 11px;
-  color: #bfdfc9;
+  color: #b8e0cd;
   margin-top: 5px;
-  max-width: 220px;
+  max-width: 230px;
 }
 
 #bottom {
   position: absolute;
-  bottom: 20px;
+  bottom: 18px;
   left: 12px;
   right: 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
+  gap: 9px;
 }
 
 #settings {
@@ -95,31 +101,41 @@ button {
   pointer-events: auto;
 }
 
-.small {
-  background: #153c2b;
-  color: white;
-  border: 1px solid #83a891;
-  border-radius: 8px;
+.smallBtn {
   padding: 10px 13px;
+  border-radius: 8px;
+  background: #153e2c;
+  color: white;
+  border: 1px solid #87ae93;
 }
+
+/* ATM 보조 조작 창 */
 
 #panel {
   pointer-events: auto;
   width: min(340px, 100%);
-  background: #112820ed;
-  border: 1px solid #88deb0;
-  border-radius: 13px;
-  padding: 16px;
+  padding: 17px;
+  background: #061925f2;
+  border: 1px solid #16e7e2;
+  border-radius: 9px;
+  box-shadow: 0 0 18px #00fff125;
+}
+
+#panel small {
+  font-family: monospace;
+  color: #36f8e8;
+  letter-spacing: 2px;
 }
 
 #panel h2 {
-  font-size: 20px;
-  margin: 8px 0;
+  margin: 9px 0;
+  font-size: 21px;
+  color: #efffff;
 }
 
 #message {
   font-size: 12px;
-  color: #b8d3c1;
+  color: #b6dadc;
   min-height: 30px;
   line-height: 1.5;
 }
@@ -131,32 +147,29 @@ button {
 }
 
 .amount {
-  border: 1px solid #5b9979;
-  background: #244634;
-  color: white;
-  padding: 12px 0;
-  border-radius: 7px;
+  padding: 14px 2px;
+  background: #12394b;
+  color: #dfffff;
+  border: 1px solid #278d9e;
+  border-radius: 5px;
   font-weight: bold;
 }
 
 .amount.active {
-  background: #b8ffcd;
-  color: #133726;
+  background: #28e8df;
+  border-color: #28e8df;
+  color: #071824;
 }
 
 #withdraw {
-  margin-top: 10px;
   width: 100%;
-  background: #b8ffcd;
-  color: #153522;
-  padding: 13px;
-  border: 0;
-  border-radius: 7px;
-  font-weight: bold;
-}
-
-#withdraw:disabled {
-  opacity: .4;
+  margin-top: 10px;
+  padding: 15px;
+  background: #ffd369;
+  color: #111c22;
+  border: none;
+  border-radius: 5px;
+  font-weight: 900;
 }
 
 /* 시작 화면 */
@@ -166,31 +179,32 @@ button {
   position: fixed;
   inset: 0;
   z-index: 50;
+  background: #07130ff4;
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: #08170ff4;
-  padding: 20px;
+  align-items: center;
+  padding: 22px;
   text-align: center;
   pointer-events: auto;
 }
 
 #startBox,
 #loadingBox {
-  width: min(400px, 100%);
+  width: min(420px, 100%);
 }
 
 #startBox h1,
 #loadingBox h1 {
-  font-size: 45px;
+  color: #c4ffcf;
+  font-size: 48px;
   line-height: 1;
-  color: #b8ffd0;
+  margin-bottom: 22px;
 }
 
 #startBox p {
   font-size: 13px;
   line-height: 1.7;
-  color: #d0e5d7;
+  color: #d0e6d8;
 }
 
 .startBtn {
@@ -198,74 +212,85 @@ button {
   width: 100%;
   padding: 15px;
   margin: 9px 0;
+  background: #b9ffca;
   border: 0;
-  border-radius: 10px;
-  background: #b8ffcd;
-  color: #153522;
-  font-weight: bold;
+  color: #0e2819;
+  border-radius: 8px;
+  font-weight: 800;
 }
 
-.startBtn.dark {
-  background: #2a4936;
+.startBtn.secondary {
+  background: #294c36;
   color: white;
 }
 
-/* 로딩 화면 */
+/* 로딩 */
 
 #loadingScreen {
   display: none;
   z-index: 70;
 }
 
-#progress {
-  font-size: 45px;
-  font-weight: bold;
+#progressNumber {
+  font-size: 46px;
+  font-weight: 900;
+  margin-bottom: 18px;
 }
 
-#track {
-  width: 100%;
-  height: 7px;
-  border-radius: 7px;
-  background: #345140;
+#progressTrack {
+  height: 8px;
+  background: #294433;
+  border-radius: 10px;
   overflow: hidden;
 }
 
-#fill {
+#progressBar {
   height: 100%;
   width: 0;
-  background: #b4ffc8;
+  background: #b9ffca;
+  transition: width .2s;
 }
 
-#loadInfo,
-#loadError {
+#loadingStatus {
+  margin-top: 15px;
+  color: #c0d7c8;
   font-size: 12px;
-  margin-top: 14px;
-  color: #c1dbc7;
 }
 
-#loadError {
-  color: #ffb4b4;
+#errorText {
+  display: none;
+  margin-top: 15px;
+  color: #ffb5b5;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#retryBtn {
   display: none;
 }
 
-#retry {
-  display: none;
-}
+/* JACKPOT */
 
-/* JACKPOT 연출 */
+#flash {
+  position: absolute;
+  inset: 0;
+  background: #d4ffe1;
+  opacity: 0;
+  transition: opacity .15s;
+}
 
 #bigText {
   position: absolute;
-  top: 21%;
+  top: 22%;
   width: 100%;
   text-align: center;
-  font-size: clamp(38px, 10vw, 80px);
   font-weight: 900;
-  color: #f4f3a9;
-  text-shadow: 0 0 30px #67ff9f;
+  font-size: clamp(38px, 11vw, 88px);
+  color: #ffe38c;
+  text-shadow: 0 0 30px #ffcb49;
   opacity: 0;
-  transform: scale(.75);
-  transition: .3s;
+  transform: scale(.7);
+  transition: .35s;
 }
 
 #bigText.show {
@@ -273,15 +298,7 @@ button {
   transform: scale(1);
 }
 
-#flash {
-  position: absolute;
-  inset: 0;
-  background: #d2ffe2;
-  opacity: 0;
-  transition: .2s;
-}
-
-/* 돈 수집 화면 */
+/* 현금 수집 */
 
 #cashUI {
   position: absolute;
@@ -296,34 +313,35 @@ button {
 
 #cashCounter {
   position: absolute;
-  top: 88px;
+  top: 95px;
   left: 50%;
   transform: translateX(-50%);
-  background: #09271fe8;
-  border: 1px solid #bdffc5;
-  padding: 11px 18px;
   text-align: center;
-  min-width: 225px;
-  border-radius: 9px;
+  min-width: 230px;
+  max-width: calc(100% - 24px);
+  padding: 13px 18px;
+  background: #09241ce9;
+  border: 1px solid #caffbf;
+  border-radius: 7px;
 }
 
 #cashCounter small {
-  font: 11px 'Courier New', monospace;
-  color: #a1dcb4;
+  font: 12px monospace;
+  color: #b1e8c3;
 }
 
 #collectedAmount {
-  font: bold 25px 'Courier New', monospace;
-  margin-top: 5px;
-  color: #e9ffc0;
+  font: bold 27px 'Courier New', monospace;
+  color: #f1ffc7;
+  margin-top: 6px;
 }
 
 #collectControls {
   position: absolute;
-  bottom: 25px;
   left: 50%;
+  bottom: 24px;
   transform: translateX(-50%);
-  width: min(320px, calc(100% - 28px));
+  width: min(330px, calc(100% - 28px));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -331,35 +349,34 @@ button {
 }
 
 #sweepBtn {
-  width: 100%;
-  background: #e8d6a5;
-  color: #183523;
-  border: 2px solid #faf0cf;
-  border-radius: 9px;
-  font-weight: bold;
-  padding: 18px 14px;
-  box-shadow: 3px 4px 0 #0a2418;
+  padding: 18px 12px;
+  background: #e6d3a4;
+  color: #173222;
+  border: 2px solid #fff0ce;
+  border-radius: 6px;
+  font-weight: 900;
+  box-shadow: 3px 4px 0 #05180e;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
 #sweepBtn.pressed {
+  background: #ffedb2;
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #0a2418;
-  background: #fff1b9;
+  box-shadow: none;
 }
 
 #bankBtn {
-  padding: 13px;
-  border: 1px solid #e8d6a5;
-  background: #143d2e;
-  color: #fff;
-  border-radius: 9px;
+  padding: 14px;
+  background: #163a2b;
+  color: white;
+  border: 1px solid #e9d7a4;
+  border-radius: 6px;
   font-weight: bold;
 }
 
-/* 1970년대 종이 통장 */
+/* 빈티지 통장 */
 
 #bankModal {
   position: fixed;
@@ -368,8 +385,8 @@ button {
   display: none;
   align-items: center;
   justify-content: center;
-  background: #06140fe8;
-  padding: 16px;
+  background: #07120fe9;
+  padding: 15px;
   pointer-events: auto;
 }
 
@@ -379,32 +396,33 @@ button {
 
 .bookWrap {
   width: min(460px, 100%);
-  max-height: calc(100dvh - 32px);
-  overflow: auto;
+  max-height: calc(100dvh - 30px);
+  overflow-y: auto;
 }
 
 .passbook {
-  background: #d9d5bb;
-  color: #30352d;
-  padding: 26px 17px;
-  box-shadow:
-    0 10px 35px #0009,
-    inset 0 0 35px #867e5355;
-  border-radius: 8px;
   position: relative;
+  background: #d7d2b7;
+  color: #30362d;
+  padding: 25px 16px;
+  border-radius: 7px;
+  box-shadow:
+    0 14px 35px #0009,
+    inset 0 0 35px #706b4655;
   font-family: 'Courier New', monospace;
 }
 
-.passbook:before {
+.passbook::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: .3;
+  opacity: .28;
   background: repeating-linear-gradient(
     0deg,
-    transparent 0 7px,
-    #6d70553a 8px,
+    transparent 0,
+    transparent 7px,
+    #78725955 8px,
     transparent 9px
   );
 }
@@ -412,53 +430,53 @@ button {
 .bookTitle {
   position: relative;
   text-align: center;
-  font-size: 11px;
-  padding: 8px 0 20px;
+  font-size: 10px;
   letter-spacing: 1px;
+  padding-bottom: 20px;
+  line-height: 1.7;
 }
 
 .bookTitle strong {
   display: block;
-  font: 700 21px Georgia, serif;
-  margin: 7px 0;
+  font: bold 21px Georgia, serif;
+  margin: 8px 0;
 }
 
 .ledger {
   position: relative;
   width: 100%;
-  table-layout: fixed;
   border-collapse: collapse;
-  font: bold clamp(9px, 2.3vw, 12px)
-    'Courier New', monospace;
+  table-layout: fixed;
+  font: bold clamp(9px, 2.3vw, 12px) 'Courier New', monospace;
 }
 
-.ledger td,
-.ledger th {
-  border: 1px solid #646b626e;
-  padding: 8px 2px;
+.ledger th,
+.ledger td {
+  border: 1px solid #68706872;
+  padding: 9px 3px;
   text-align: right;
   overflow-wrap: anywhere;
 }
 
 .ledger th {
-  background: #9c9d8a55;
+  background: #8f968059;
 }
 
-.ledger td:first-child,
-.ledger th:first-child {
+.ledger th:first-child,
+.ledger td:first-child {
   text-align: left;
-  width: 23%;
+  width: 24%;
 }
 
 .ledger .latest {
-  background: #a2ab8b80;
+  background: #a4b18d70;
 }
 
 .total {
   position: relative;
   text-align: center;
-  font: bold 18px 'Courier New', monospace;
   margin-top: 20px;
+  font: bold 19px 'Courier New', monospace;
 }
 
 .total b {
@@ -470,11 +488,11 @@ button {
 
 .bookFoot {
   position: relative;
-  font: 10px/1.5 Georgia, serif;
-  text-align: center;
-  margin-top: 16px;
-  border-top: 1px solid #9b9c90;
+  margin-top: 18px;
   padding-top: 12px;
+  border-top: 1px solid #91927c;
+  text-align: center;
+  font: 10px/1.6 Georgia, serif;
 }
 
 .modalButtons {
@@ -485,11 +503,11 @@ button {
 
 .modalButtons button {
   flex: 1;
-  padding: 13px;
-  background: #204530;
+  background: #20452e;
+  border: 1px solid #e7dab3;
   color: white;
-  border: 1px solid #ddd4a8;
-  border-radius: 6px;
+  padding: 13px 10px;
+  border-radius: 5px;
 }
 
 .hide {
@@ -510,33 +528,22 @@ button {
   <div id="top">
     <div class="chip">
       <b>MONEY RAIN ATM</b>
-      <div id="status">모드를 선택하세요</div>
+      <div id="status">모드를 선택하세요.</div>
     </div>
-
-    <div class="chip" id="modeLabel">
-      READY
-    </div>
+    <div class="chip" id="modeLabel">READY</div>
   </div>
 
   <div id="bottom">
 
     <div id="settings">
-      <button id="soundBtn" class="small">
-        소리 켜기
-      </button>
-      <button id="resetBtn" class="small">
-        초기화
-      </button>
+      <button class="smallBtn" id="soundBtn">소리 켜기</button>
+      <button class="smallBtn" id="resetBtn">초기화</button>
     </div>
 
-    <!-- ATM을 터치하면 나타나는 보조 조작 패널 -->
     <div id="panel" class="hide">
       <small>ATM TERMINAL / ONLINE</small>
       <h2>WITHDRAW CASH</h2>
-
-      <div id="message">
-        금액을 선택하세요.
-      </div>
+      <div id="message">금액을 선택하세요.</div>
 
       <div class="amounts">
         <button class="amount" data-value="10">$10</button>
@@ -544,15 +551,13 @@ button {
         <button class="amount active" data-value="1000">$1000</button>
       </div>
 
-      <button id="withdraw" disabled>
-        WITHDRAW →
-      </button>
+      <button id="withdraw" disabled>WITHDRAW →</button>
     </div>
 
   </div>
 
-  <!-- 돈비 수집 UI -->
   <div id="cashUI">
+
     <div id="cashCounter">
       <small>CASH COLLECTED</small>
       <div id="collectedAmount">$0</div>
@@ -567,64 +572,56 @@ button {
         통장 잔고 조회
       </button>
     </div>
+
   </div>
 
-  <!-- 시작 화면 -->
   <div id="startScreen">
     <div id="startBox">
       <h1>MONEY<br>RAIN</h1>
 
       <p>
         ATM을 터치해 금액을 선택하세요.<br>
-        돈비가 내리면 버튼을 길게 눌러 현금을 모으세요.
+        현금이 쏟아지면 버튼을 길게 눌러 모으세요.
       </p>
 
       <button id="localStart" class="startBtn">
         내 위치 AR 테스트
       </button>
 
-      <button id="gpsStart" class="startBtn dark">
+      <button id="gpsStart" class="startBtn secondary">
         원래 위치 GPS AR
       </button>
 
-      <button id="previewStart" class="startBtn dark">
+      <button id="previewStart" class="startBtn secondary">
         3D 미리보기
       </button>
 
-      <p>
-        휴대폰 AR은 HTTPS와 카메라·위치 권한이 필요합니다.
-      </p>
+      <p>AR은 HTTPS와 카메라·위치 권한이 필요합니다.</p>
     </div>
   </div>
 
 </div>
 
-<!-- 로딩 화면 -->
 <div id="loadingScreen">
   <div id="loadingBox">
     <h1>MONEY RAIN</h1>
 
-    <div id="progress">0%</div>
+    <div id="progressNumber">0%</div>
 
-    <div id="track">
-      <div id="fill"></div>
+    <div id="progressTrack">
+      <div id="progressBar"></div>
     </div>
 
-    <div id="loadInfo">
-      파일 준비 중
-    </div>
+    <div id="loadingStatus">파일 준비 중...</div>
+    <div id="errorText"></div>
 
-    <div id="loadError"></div>
-
-    <button id="retry" class="startBtn">
+    <button id="retryBtn" class="startBtn">
       다시 시도
     </button>
   </div>
 </div>
 
-<!-- 종이 통장 화면 -->
 <div id="bankModal">
-
   <div class="bookWrap">
 
     <div class="passbook">
@@ -639,7 +636,6 @@ button {
       </div>
 
       <table class="ledger">
-
         <thead>
           <tr>
             <th>DATE</th>
@@ -692,7 +688,6 @@ button {
             <td id="finalRow">0</td>
           </tr>
         </tbody>
-
       </table>
 
       <div class="total">
@@ -701,7 +696,8 @@ button {
       </div>
 
       <div class="bookFoot">
-        FICTIONAL AR GAME / NOT A REAL BANK ACCOUNT
+        FICTIONAL AR GAME<br>
+        NOT A REAL BANK ACCOUNT
       </div>
 
     </div>
@@ -714,35 +710,45 @@ button {
   </div>
 </div>
 
+<script>
+function showGlobalError(text) {
+  const loading = document.getElementById('loadingScreen');
+  const error = document.getElementById('errorText');
+
+  loading.style.display = 'flex';
+  error.style.display = 'block';
+  error.textContent = text;
+
+  document.getElementById('retryBtn').style.display = 'block';
+}
+
+document.getElementById('retryBtn').onclick = function() {
+  location.reload();
+};
+
+window.addEventListener('unhandledrejection', function(e) {
+  console.error(e.reason);
+});
+</script>
+
 <script type="module">
 
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import {
-  GLTFLoader
-} from 'three/addons/loaders/GLTFLoader.js';
-
-import {
-  OrbitControls
-} from 'three/addons/controls/OrbitControls.js';
+// =====================================================
+// 파일과 기본 설정
+// =====================================================
 
 const $ = id => document.getElementById(id);
 
-// =====================================================
-// 기본 설정
-// =====================================================
+const FILES = {
+  model: './atm.glb',
+  poster: './lucky_cash_poster.png',
+  video: './atm_promo_casino.mp4'
+};
 
-const GPS_LAT = 36.8502819;
-const GPS_LNG = 127.1515937;
-
-// 돈비 반경 8m
-const RAIN_RADIUS = 8;
-
-// ATM에서 초당 25장
-const SLOT_RATE = 25;
-const MAX_SLOT = 85;
-
-// 기존에 업로드한 달러 이미지
 const DOLLARS = [
   ['dollar1.jpg', [.006, .20, .96, .65]],
   ['dollar3.jpeg', [.028, .20, .95, .62]],
@@ -750,6 +756,13 @@ const DOLLARS = [
   ['dollar5.jpeg', [.01, .22, .98, .62]],
   ['dollar6.webp', [.005, .005, .99, .99]]
 ];
+
+const GPS_LAT = 36.8502819;
+const GPS_LNG = 127.1515937;
+
+const RAIN_RADIUS = 8;
+const SLOT_RATE = 25;
+const MAX_SLOT = 85;
 
 const RAIN_COUNT = {
   10: 65,
@@ -760,15 +773,14 @@ const RAIN_COUNT = {
 const INITIAL_BALANCE = 9999999999;
 const BONUS_BASE = 888888888888;
 
-// ATM GLB 원본 좌표 기준 디스플레이 설정.
-// 화면 위치가 맞지 않으면 여기만 수정하면 됨.
+// 디지털 화면 위치 보정
 const SCREEN = {
   x: 0,
-  y: 1.095,
-  z: .244,
-  w: .30,
-  h: .225,
-  tilt: -.36
+  y: 1.20,
+  width: .39,
+  height: .29,
+  tilt: -.12,
+  offsetZ: .012
 };
 
 // =====================================================
@@ -787,8 +799,9 @@ let atm;
 let fit;
 
 let screenPlane;
-let screenTex;
-let screenCtx;
+let screenTexture;
+let screenContext;
+
 let promoVideo;
 
 let mode = '';
@@ -799,268 +812,279 @@ let gpsInRange = false;
 
 let amount = 1000;
 let phase = 'ready';
+let screenOpen = false;
 
-let sound = false;
-let audioCtx = null;
+let soundEnabled = false;
+let audioContext = null;
 
-let billMats = [];
 let assets = {};
+let billMaterials = [];
 
 let slotBills = [];
 let rainBills = [];
 
 let slotRunning = false;
-let slotAcc = 0;
+let slotAccumulator = 0;
 
 let elapsed = 0;
 let rainStarted = 0;
-let timers = [];
 
 let collected = 0;
 let sweeping = false;
-let sweepAcc = 0;
-let screenOpen = false;
+let sweepAccumulator = 0;
+
+let timers = [];
 
 const loader = new GLTFLoader();
-const texLoader = new THREE.TextureLoader();
+const textureLoader = new THREE.TextureLoader();
 const clock = new THREE.Clock();
 
-const billGeo = new THREE.PlaneGeometry(.245, .104);
+const billGeometry = new THREE.PlaneGeometry(.245, .104);
+
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-
-const fmt = n =>
-  '$' + Math.floor(n).toLocaleString('en-US');
 
 // =====================================================
 // 유틸리티
 // =====================================================
 
-function progress(p, s) {
-  $('progress').textContent =
-    Math.round(p) + '%';
-
-  $('fill').style.width = p + '%';
-  $('loadInfo').textContent = s;
+function formatMoney(value) {
+  return '$' + Math.floor(value).toLocaleString('en-US');
 }
 
-function status(s) {
-  $('status').textContent = s;
+function setStatus(text) {
+  $('status').textContent = text;
 }
 
-function message(s) {
-  $('message').textContent = s;
+function setMessage(text) {
+  $('message').textContent = text;
 }
 
-function wait(fn, ms) {
-  timers.push(setTimeout(fn, ms));
+function setProgress(value, text) {
+  const p = Math.max(0, Math.min(100, value));
+
+  $('progressNumber').textContent = Math.round(p) + '%';
+  $('progressBar').style.width = p + '%';
+  $('loadingStatus').textContent = text;
 }
 
-function err(e) {
-  console.error(e);
+function schedule(fn, ms) {
+  const id = setTimeout(fn, ms);
+  timers.push(id);
+}
 
-  $('loadError').style.display = 'block';
+function clearTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
+}
 
-  $('loadError').textContent =
-    '로딩 실패: ' + (e?.message || e);
+function showError(error) {
+  console.error(error);
 
-  $('retry').style.display = 'block';
+  $('errorText').style.display = 'block';
+  $('errorText').textContent =
+    '로딩 실패: ' + (error.message || error);
 
-  status('오류');
+  $('retryBtn').style.display = 'block';
 }
 
 // =====================================================
 // 파일 로딩
 // =====================================================
 
-function imageLoad(url) {
+function loadImage(url) {
   return new Promise((resolve, reject) => {
-    const i = new Image();
+    const image = new Image();
 
-    i.onload = () => resolve(i);
-
-    i.onerror = () => reject(
-      Error(url + ' 파일 로딩 실패')
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(
+      new Error(url + ' 로딩 실패')
     );
 
-    i.src = url;
+    image.src = url;
   });
 }
 
-function glbLoad(url) {
-  return new Promise((resolve, reject) =>
+function loadGLB(url) {
+  return new Promise((resolve, reject) => {
     loader.load(
       url,
       resolve,
       undefined,
-      () => reject(Error(url + ' 모델 로딩 실패'))
-    )
-  );
+      () => reject(new Error(url + ' 로딩 실패'))
+    );
+  });
 }
 
-function texLoad(url) {
-  return new Promise((resolve, reject) =>
-    texLoader.load(
+function loadTexture(url) {
+  return new Promise((resolve, reject) => {
+    textureLoader.load(
       url,
-      t => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        resolve(t);
+      texture => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        resolve(texture);
       },
       undefined,
-      () => reject(Error(url + ' 로딩 실패'))
-    )
-  );
+      () => reject(new Error(url + ' 로딩 실패'))
+    );
+  });
 }
 
-function cropTex(img, crop) {
-  const cv = document.createElement('canvas');
+function cropDollar(image, crop) {
+  const canvas = document.createElement('canvas');
 
-  cv.width = 1024;
-  cv.height = 440;
+  canvas.width = 1024;
+  canvas.height = 440;
 
-  cv.getContext('2d').drawImage(
-    img,
-    crop[0] * img.width,
-    crop[1] * img.height,
-    crop[2] * img.width,
-    crop[3] * img.height,
-    0,
-    0,
-    1024,
-    440
+  const ctx = canvas.getContext('2d');
+
+  ctx.drawImage(
+    image,
+    crop[0] * image.width,
+    crop[1] * image.height,
+    crop[2] * image.width,
+    crop[3] * image.height,
+    0, 0, 1024, 440
   );
 
-  const t = new THREE.CanvasTexture(cv);
+  const texture = new THREE.CanvasTexture(canvas);
 
-  t.colorSpace = THREE.SRGBColorSpace;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
 
-  return t;
+  return texture;
 }
 
-async function preload() {
-  let done = 0;
+async function preloadAssets() {
+  let finished = 0;
 
   const tasks = [
-    [
-      'ATM',
-      async () => {
-        assets.glb = await glbLoad('./atm.glb');
+    {
+      name: 'ATM 모델',
+      load: async () => {
+        assets.model = await loadGLB(FILES.model);
       }
-    ],
+    },
 
-    ...DOLLARS.map(([name, crop], i) => [
-      '달러 ' + (i + 1),
-      async () => {
-        const img = await imageLoad('./' + name);
+    ...DOLLARS.map(([name, crop], index) => ({
+      name: '달러 이미지 ' + (index + 1),
+      load: async () => {
+        const image = await loadImage('./' + name);
 
-        billMats[i] = new THREE.MeshBasicMaterial({
-          map: cropTex(img, crop),
+        billMaterials[index] = new THREE.MeshBasicMaterial({
+          map: cropDollar(image, crop),
           side: THREE.DoubleSide
         });
       }
-    ]),
+    })),
 
-    [
-      'WANTED 포스터',
-      async () => {
-        assets.poster = await texLoad(
-          './lucky_cash_poster.png'
-        );
+    {
+      name: 'WANTED 포스터',
+      load: async () => {
+        assets.poster = await loadTexture(FILES.poster);
       }
-    ]
+    }
   ];
 
   await Promise.all(
-    tasks.map(async ([n, fn]) => {
-      await fn();
-      done++;
+    tasks.map(async task => {
+      await task.load();
 
-      progress(
-        90 * done / tasks.length,
-        n + ' 로딩 완료'
+      finished++;
+
+      setProgress(
+        finished / tasks.length * 90,
+        task.name + ' 준비 완료'
       );
     })
   );
+
+  if (
+    !assets.model ||
+    billMaterials.length !== DOLLARS.length ||
+    billMaterials.some(material => !material)
+  ) {
+    throw new Error('필수 3D 모델 또는 지폐 이미지가 없습니다.');
+  }
 }
 
 // =====================================================
-// 사운드
+// 효과음
 // =====================================================
 
-function beep(f = 600, d = .09, type = 'sine') {
-  if (!sound) return;
+function beep(freq = 600, duration = .1, type = 'sine') {
+  if (!soundEnabled) return;
 
   try {
-    audioCtx ??= new (
-      window.AudioContext ||
-      window.webkitAudioContext
+    audioContext ??= new (
+      window.AudioContext || window.webkitAudioContext
     )();
 
-    audioCtx.resume();
+    audioContext.resume();
 
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
 
-    o.type = type;
-    o.frequency.value = f;
+    oscillator.type = type;
+    oscillator.frequency.value = freq;
 
-    g.gain.setValueAtTime(
-      .06,
-      audioCtx.currentTime
+    gain.gain.setValueAtTime(
+      .055,
+      audioContext.currentTime
     );
 
-    g.gain.exponentialRampToValueAtTime(
+    gain.gain.exponentialRampToValueAtTime(
       .001,
-      audioCtx.currentTime + d
+      audioContext.currentTime + duration
     );
 
-    o.connect(g);
-    g.connect(audioCtx.destination);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
 
-    o.start();
-    o.stop(audioCtx.currentTime + d);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
 
-  } catch (e) {
-    console.warn(e);
+  } catch (error) {
+    console.warn(error);
   }
 }
 
 $('soundBtn').onclick = () => {
-  sound = !sound;
+  soundEnabled = !soundEnabled;
 
   $('soundBtn').textContent =
-    sound ? '소리 끄기' : '소리 켜기';
+    soundEnabled ? '소리 끄기' : '소리 켜기';
 
-  beep();
+  if (soundEnabled) beep();
 };
 
 // =====================================================
 // 조명
 // =====================================================
 
-function lights(s) {
-  s.add(
-    new THREE.HemisphereLight(
-      0xffffff,
-      0x405244,
-      2
-    )
+function addLights(target) {
+  const hemi = new THREE.HemisphereLight(
+    0xffffff,
+    0x405244,
+    2
   );
 
-  const d = new THREE.DirectionalLight(
+  target.add(hemi);
+
+  const light = new THREE.DirectionalLight(
     0xffffff,
     2.5
   );
 
-  d.position.set(2, 5, 4);
-  s.add(d);
+  light.position.set(2, 5, 4);
+  target.add(light);
 }
 
 // =====================================================
-// PC 3D 미리보기
+// 3D 미리보기
 // =====================================================
 
-function preview() {
+function setupPreview() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#26362d');
 
@@ -1071,17 +1095,14 @@ function preview() {
     200
   );
 
-  camera.position.set(2.4, 2.1, 3.3);
+  camera.position.set(2.5, 2.1, 3.5);
 
   renderer = new THREE.WebGLRenderer({
     antialias: true
   });
 
-  renderer.setPixelRatio(
-    Math.min(devicePixelRatio, 2)
-  );
-
   renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   $('stage').appendChild(renderer.domElement);
@@ -1105,7 +1126,7 @@ function preview() {
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
-  lights(scene);
+  addLights(scene);
 
   root = new THREE.Group();
   scene.add(root);
@@ -1115,23 +1136,26 @@ function preview() {
 // GPS AR
 // =====================================================
 
-function dist(a, b, c, d) {
-  const r = Math.PI / 180;
-  const dl = (c - a) * r;
-  const dn = (d - b) * r;
+function distanceMeters(lat1, lng1, lat2, lng2) {
+  const rad = Math.PI / 180;
 
-  const k =
-    Math.sin(dl / 2) ** 2 +
-    Math.cos(a * r) *
-    Math.cos(c * r) *
-    Math.sin(dn / 2) ** 2;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
 
-  return 12742000 *
-    Math.atan2(Math.sqrt(k), Math.sqrt(1 - k));
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) *
+    Math.cos(lat2 * rad) *
+    Math.sin(dLng / 2) ** 2;
+
+  return 12742000 * Math.atan2(
+    Math.sqrt(a),
+    Math.sqrt(1 - a)
+  );
 }
 
-async function ar(local) {
-  progress(91, 'AR 카메라 시작 중');
+async function setupAR(localTest) {
+  setProgress(91, '카메라와 GPS 준비 중...');
 
   const LocAR = await import(
     'https://unpkg.com/locar@0.2.12/dist/locar.es.js'
@@ -1144,7 +1168,7 @@ async function ar(local) {
       far: 1000
     },
     gpsOptions: {
-      gpsMinAccuracy: local ? 100 : 30,
+      gpsMinAccuracy: localTest ? 100 : 30,
       gpsMinDistance: 2
     },
     deviceOrientationOptions: {
@@ -1158,77 +1182,83 @@ async function ar(local) {
   scene = app.scene;
   camera = app.camera;
 
-  lights(scene);
+  addLights(scene);
 
   root = new THREE.Group();
   root.position.y = -1.4;
 
-  if (!local) {
+  if (!localTest) {
     locar.add(root, GPS_LNG, GPS_LAT, 0);
   }
 
-  const p = await new Promise((res, rej) =>
+  const position = await new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
-      res,
-      rej,
+      resolve,
+      reject,
       {
         enableHighAccuracy: true,
         timeout: 20000,
         maximumAge: 0
       }
-    )
-  );
+    );
+  });
 
-  if (local) {
+  const coords = position.coords;
+
+  if (localTest) {
+    const testLat = coords.latitude + 4 / 111320;
+
     locar.add(
       root,
-      p.coords.longitude,
-      p.coords.latitude + 4 / 111320,
+      coords.longitude,
+      testLat,
       0
     );
 
     gpsInRange = true;
 
   } else {
-    gpsInRange = dist(
-      p.coords.latitude,
-      p.coords.longitude,
+    const distance = distanceMeters(
+      coords.latitude,
+      coords.longitude,
       GPS_LAT,
       GPS_LNG
-    ) <= 50;
+    );
 
+    gpsInRange = distance <= 50;
     root.visible = gpsInRange;
   }
 
-  locar.on('gpsupdate', e => {
-    const c = e.position.coords;
+  locar.on('gpsupdate', event => {
+    const c = event.position.coords;
 
-    if (!local) {
-      const d = dist(
+    if (localTest) {
+      setStatus(
+        '내 위치 AR · GPS 오차 ' +
+        Math.round(c.accuracy) + 'm'
+      );
+    } else {
+      const distance = distanceMeters(
         c.latitude,
         c.longitude,
         GPS_LAT,
         GPS_LNG
       );
 
-      gpsInRange = d <= 50;
+      gpsInRange = distance <= 50;
       root.visible = gpsInRange;
 
-      status('ATM까지 ' + Math.round(d) + 'm');
-
-    } else {
-      status(
-        '내 위치 AR / GPS 오차 ' +
-        Math.round(c.accuracy) + 'm'
-      );
+      setStatus('ATM까지 ' + Math.round(distance) + 'm');
     }
 
-    updateButton();
+    updateWithdrawButton();
   });
 
-  locar.on('gpserror', e =>
-    status('GPS 오류 ' + (e.message || e.code))
-  );
+  locar.on('gpserror', error => {
+    setStatus(
+      'GPS 오류: ' + (error.message || error.code)
+    );
+  });
 
   await locar.startGps();
 }
@@ -1237,236 +1267,213 @@ async function ar(local) {
 // ATM 모델
 // =====================================================
 
-function build() {
-  atm = assets.glb.scene;
+function buildATM() {
+  atm = assets.model.scene;
 
-  const box = new THREE.Box3().setFromObject(atm);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
+  const bounds = new THREE.Box3().setFromObject(atm);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
 
-  const max = Math.max(
-    size.x,
-    size.y,
-    size.z
-  );
+  const longest = Math.max(size.x, size.y, size.z);
 
-  if (!max) {
-    throw Error('모델 크기 오류');
+  if (!Number.isFinite(longest) || longest <= 0) {
+    throw new Error('ATM 모델 크기가 잘못되었습니다.');
   }
 
   fit = new THREE.Group();
-  fit.scale.setScalar(1.8 / max);
+  fit.scale.setScalar(1.8 / longest);
 
   atm.position.set(
     -center.x,
-    -box.min.y,
+    -bounds.min.y,
     -center.z
   );
 
   fit.add(atm);
   root.add(fit);
 
-  atm.traverse(m => {
-    if (!m.isMesh) return;
+  atm.traverse(mesh => {
+    if (!mesh.isMesh) return;
 
-    const name = m.name.toLowerCase();
+    const name = mesh.name.toLowerCase();
 
-    m.material = new THREE.MeshStandardMaterial({
+    mesh.material = new THREE.MeshStandardMaterial({
       color: /key|button|slot/.test(name)
-        ? 0x273b32
+        ? 0x273a32
         : 0xbcc7c0,
       metalness: .35,
       roughness: .45
     });
   });
 
-  createScreen();
+  createATMScreen();
   createPanels();
 
   ready = true;
-  status('ATM을 터치하세요');
+  setStatus('ATM을 터치하세요.');
+  updateWithdrawButton();
 }
 
 // =====================================================
-// ATM 디지털 디스플레이
+// ATM 사이버펑크 화면
 // =====================================================
 
-function createScreen() {
-  const cv = document.createElement('canvas');
+function roundedRect(ctx, x, y, w, h, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fill();
+}
 
-  cv.width = 768;
-  cv.height = 576;
+function createATMScreen() {
+  const canvas = document.createElement('canvas');
 
-  screenCtx = cv.getContext('2d');
+  canvas.width = 768;
+  canvas.height = 576;
 
-  screenTex = new THREE.CanvasTexture(cv);
-  screenTex.colorSpace = THREE.SRGBColorSpace;
+  screenContext = canvas.getContext('2d');
 
-  // 모델 내부에 화면을 부착
+  screenTexture = new THREE.CanvasTexture(canvas);
+  screenTexture.colorSpace = THREE.SRGBColorSpace;
+
   screenPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(
-      SCREEN.w,
-      SCREEN.h
+      SCREEN.width,
+      SCREEN.height
     ),
     new THREE.MeshBasicMaterial({
-      map: screenTex,
+      map: screenTexture,
       side: THREE.DoubleSide,
-      depthTest: true,
-      polygonOffset: true,
-      polygonOffsetFactor: -2
+      depthTest: false
     })
   );
+
+  // 모델의 정규화된 크기를 기준으로 화면 배치
+  const screenBounds = new THREE.Box3().setFromObject(fit);
+  const modelSize = screenBounds.getSize(new THREE.Vector3());
 
   screenPlane.position.set(
     SCREEN.x,
     SCREEN.y,
-    SCREEN.z
+    modelSize.z / 2 + SCREEN.offsetZ
   );
 
   screenPlane.rotation.x = SCREEN.tilt;
+  screenPlane.renderOrder = 20;
 
-  atm.add(screenPlane);
+  root.add(screenPlane);
 
   drawScreen();
 }
 
-function rounded(c, x, y, w, h, r, color) {
-  c.fillStyle = color;
-
-  c.beginPath();
-  c.roundRect(x, y, w, h, r);
-  c.fill();
-}
-
-// 사이버펑크 ATM 화면
 function drawScreen() {
-  if (!screenCtx) return;
+  if (!screenContext) return;
 
-  const c = screenCtx;
+  const c = screenContext;
   const w = 768;
   const h = 576;
 
-  // 어두운 디지털 배경
-  c.fillStyle = '#040b15';
+  c.clearRect(0, 0, w, h);
+
+  c.fillStyle = '#04121f';
   c.fillRect(0, 0, w, h);
 
-  // 네온 테두리
-  c.strokeStyle = '#1af4ed';
-  c.lineWidth = 9;
-  c.strokeRect(14, 14, w - 28, h - 28);
+  // 네온 프레임
+  c.strokeStyle = '#15ede6';
+  c.lineWidth = 8;
+  c.strokeRect(12, 12, 744, 552);
 
-  // 디지털 스캔라인
-  for (let y = 20; y < h; y += 9) {
-    c.fillStyle = '#2affff0a';
+  // CRT 스캔라인
+  for (let y = 20; y < h; y += 8) {
+    c.fillStyle = 'rgba(30,255,235,.055)';
     c.fillRect(0, y, w, 2);
   }
 
   c.textAlign = 'center';
 
-  c.fillStyle = '#54fff1';
-  c.font = 'bold 38px Arial';
-  c.fillText('MONEY RAIN // ATM', 384, 80);
+  c.fillStyle = '#4bfff1';
+  c.font = 'bold 37px Arial';
+  c.fillText('MONEY RAIN // ATM', 384, 79);
 
-  c.fillStyle = '#ffd873';
-  c.font = 'bold 21px monospace';
-  c.fillText(
-    'SECURE CASH TERMINAL  •  777',
-    384,
-    120
-  );
+  c.fillStyle = '#ffd16d';
+  c.font = 'bold 20px monospace';
+  c.fillText('SECURE TERMINAL  //  777', 384, 117);
 
-  // 대기 화면
+  // 터치 전 대기 화면
   if (!screenOpen && phase === 'ready') {
-    c.fillStyle = '#b8fff6';
-    c.font = 'bold 51px Arial';
+    c.fillStyle = '#e5fffb';
+    c.font = 'bold 53px Arial';
+    c.fillText('TOUCH TO START', 384, 280);
 
-    c.fillText(
-      'TOUCH TO START',
-      384,
-      285
-    );
-
-    c.font = '21px monospace';
-    c.fillText(
-      'TAP ANYWHERE ON THE ATM',
-      384,
-      337
-    );
+    c.fillStyle = '#71dfd9';
+    c.font = '22px monospace';
+    c.fillText('TAP THE ATM SCREEN', 384, 335);
 
   } else {
-    // 금액 설정 화면
-    c.fillStyle = '#f4f8fa';
-    c.font = 'bold 31px Arial';
+    c.fillStyle = '#f1ffff';
+    c.font = 'bold 29px Arial';
 
-    c.fillText(
-      phase === 'ready'
-        ? 'SELECT YOUR AMOUNT'
-        : phase === 'processing'
-          ? 'DISPENSING CASH...'
-          : 'JACKPOT ACTIVATED',
-      384,
-      173
-    );
+    let title = 'SELECT YOUR AMOUNT';
 
-    c.fillStyle = '#ffd46d';
-    c.font = 'bold 75px Arial';
+    if (phase === 'processing') {
+      title = 'DISPENSING CASH...';
+    }
 
+    if (phase === 'rain') {
+      title = 'JACKPOT ACTIVATED';
+    }
+
+    c.fillText(title, 384, 177);
+
+    c.fillStyle = '#ffd46f';
+    c.font = 'bold 78px Arial';
     c.fillText('$' + amount, 384, 267);
 
-    [10, 100, 1000].forEach((v, i) => {
+    [10, 100, 1000].forEach((value, i) => {
       const x = 37 + i * 236;
 
-      rounded(
+      roundedRect(
         c,
         x,
-        300,
+        299,
         220,
-        89,
+        90,
         12,
-        v === amount ? '#16e4ce' : '#173749'
+        value === amount ? '#19edda' : '#17394b'
       );
 
       c.fillStyle =
-        v === amount ? '#07151f' : '#d6ffff';
+        value === amount ? '#071925' : '#d6ffff';
 
-      c.font = 'bold 35px Arial';
-
-      c.fillText(
-        '$' + v,
-        x + 110,
-        354
-      );
+      c.font = 'bold 36px Arial';
+      c.fillText('$' + value, x + 110, 354);
     });
 
-    rounded(
+    roundedRect(
       c,
       37,
       418,
       694,
       105,
       13,
-      phase === 'ready'
-        ? '#f8ca5d'
-        : '#435966'
+      phase === 'ready' ? '#ffd36e' : '#4b5964'
     );
 
-    c.fillStyle = '#08131b';
+    c.fillStyle = '#08151d';
     c.font = 'bold 39px Arial';
 
     c.fillText(
-      phase === 'ready'
-        ? 'WITHDRAW'
-        : 'PROCESSING...',
+      phase === 'ready' ? 'WITHDRAW' : 'PROCESSING...',
       384,
       484
     );
   }
 
-  screenTex.needsUpdate = true;
+  screenTexture.needsUpdate = true;
 }
 
 // =====================================================
-// WANTED 포스터 + 카지노 영상
+// 포스터와 카지노 영상
 // =====================================================
 
 function createPanels() {
@@ -1481,173 +1488,176 @@ function createPanels() {
   poster.position.set(-1.05, 1, 0);
   root.add(poster);
 
-  // 새 카지노 영상
   promoVideo = document.createElement('video');
 
-  promoVideo.src = './atm_promo_casino.mp4';
+  promoVideo.src = FILES.video;
   promoVideo.loop = true;
   promoVideo.muted = true;
   promoVideo.playsInline = true;
+  promoVideo.preload = 'auto';
 
   promoVideo.setAttribute('playsinline', '');
 
-  const vt = new THREE.VideoTexture(promoVideo);
-  vt.colorSpace = THREE.SRGBColorSpace;
+  const videoTexture = new THREE.VideoTexture(promoVideo);
+  videoTexture.colorSpace = THREE.SRGBColorSpace;
 
-  const panel = new THREE.Mesh(
+  const videoPanel = new THREE.Mesh(
     new THREE.PlaneGeometry(1.13, .636),
     new THREE.MeshBasicMaterial({
-      map: vt,
+      map: videoTexture,
       side: THREE.DoubleSide
     })
   );
 
-  panel.position.set(1.13, 1.2, 0);
-  root.add(panel);
+  videoPanel.position.set(1.13, 1.2, 0);
 
-  promoVideo.play().catch(() => {});
+  root.add(videoPanel);
+
+  promoVideo.play().catch(error => {
+    console.warn('영상 자동재생 제한:', error);
+  });
 }
 
 // =====================================================
-// 달러 지폐 생성
+// 지폐
 // =====================================================
 
-function mat() {
-  return billMats[
-    Math.floor(Math.random() * billMats.length)
+function randomBillMaterial() {
+  return billMaterials[
+    Math.floor(Math.random() * billMaterials.length)
   ];
 }
 
-function bill() {
+function createBill() {
   return new THREE.Mesh(
-    billGeo,
-    mat()
+    billGeometry,
+    randomBillMaterial()
   );
 }
 
 // =====================================================
-// ATM 무한 지폐 배출
+// ATM에서 계속 지폐 배출
 // =====================================================
 
-function emit() {
+function emitSlotBill() {
   if (!slotRunning) return;
 
-  let b = slotBills.find(x => !x.active);
+  let item = slotBills.find(b => !b.active);
 
-  if (!b) {
+  if (!item) {
     if (slotBills.length >= MAX_SLOT) return;
 
-    const m = bill();
-    root.add(m);
+    const mesh = createBill();
+    root.add(mesh);
 
-    b = {
-      mesh: m,
+    item = {
+      mesh,
       active: false,
       age: 0
     };
 
-    slotBills.push(b);
+    slotBills.push(item);
   }
 
-  b.active = true;
-  b.age = 0;
+  item.active = true;
+  item.age = 0;
 
-  b.mesh.material = mat();
-  b.mesh.visible = true;
+  item.mesh.material = randomBillMaterial();
+  item.mesh.visible = true;
 
-  b.side = (Math.random() - .5) * 1.2;
-  b.speed = 1.8 + Math.random() * 1.5;
-  b.spin = (Math.random() - .5) * 9;
-  b.wobble = Math.random() * Math.PI * 2;
+  item.side = (Math.random() - .5) * 1.2;
+  item.speed = 1.8 + Math.random() * 1.5;
+  item.spin = (Math.random() - .5) * 9;
+  item.wobble = Math.random() * Math.PI * 2;
 
-  b.mesh.position.set(0, .88, .45);
-  b.mesh.rotation.set(-.2, 0, 0);
+  item.mesh.position.set(0, .88, .45);
+  item.mesh.rotation.set(-.2, 0, 0);
 }
 
-function updateSlot(dt) {
+function updateSlotBills(dt) {
   if (slotRunning) {
-    slotAcc += dt * SLOT_RATE;
+    slotAccumulator += dt * SLOT_RATE;
 
-    while (slotAcc >= 1) {
-      emit();
-      slotAcc--;
+    while (slotAccumulator >= 1) {
+      emitSlotBill();
+      slotAccumulator--;
     }
   }
 
-  for (const b of slotBills) {
-    if (!b.active) continue;
+  for (const item of slotBills) {
+    if (!item.active) continue;
 
-    b.age += dt;
+    item.age += dt;
 
-    const t = b.age;
+    const t = item.age;
     const eject = Math.min(1, t / .22);
     const fly = Math.max(0, t - .22);
 
-    b.mesh.position.set(
-      b.side * fly * .5 +
-        Math.sin(t * 12 + b.wobble) * fly * .08,
+    item.mesh.position.set(
+      item.side * fly * .5 +
+      Math.sin(t * 12 + item.wobble) * fly * .08,
 
-      .88 + eject * .09 -
-        fly * fly * .95,
+      .88 + eject * .09 - fly * fly * .95,
 
-      .45 + eject * .85 +
-        fly * b.speed
+      .45 + eject * .85 + fly * item.speed
     );
 
-    b.mesh.rotation.set(
-      -.2 + fly * b.spin * .45,
-      fly * b.spin,
-      fly * b.spin * .3
+    item.mesh.rotation.set(
+      -.2 + fly * item.spin * .45,
+      fly * item.spin,
+      fly * item.spin * .3
     );
 
     if (
-      b.mesh.position.y < -.25 ||
+      item.mesh.position.y < -.25 ||
       t > 2.4
     ) {
-      b.active = false;
-      b.mesh.visible = false;
+      item.active = false;
+      item.mesh.visible = false;
     }
   }
 }
 
 // =====================================================
-// 반경 8m 하늘 돈비
+// 하늘 돈비 반경 8m
 // =====================================================
 
-function rainPosition(mesh) {
-  const a = Math.random() * Math.PI * 2;
-  const r = Math.sqrt(Math.random()) * RAIN_RADIUS;
+function setRainPosition(mesh) {
+  const angle = Math.random() * Math.PI * 2;
+  const radius = Math.sqrt(Math.random()) * RAIN_RADIUS;
 
   mesh.position.set(
-    Math.cos(a) * r,
+    Math.cos(angle) * radius,
     3 + Math.random() * 9,
-    Math.sin(a) * r
+    Math.sin(angle) * radius
   );
 }
 
 function startRain() {
   const count = RAIN_COUNT[amount];
 
-  rainBills.forEach(x => root.remove(x.mesh));
+  rainBills.forEach(item => {
+    root.remove(item.mesh);
+  });
+
   rainBills = [];
 
   for (let i = 0; i < count; i++) {
-    const m = bill();
+    const mesh = createBill();
 
-    m.scale.setScalar(1.3);
+    mesh.scale.setScalar(1.3);
+    setRainPosition(mesh);
 
-    rainPosition(m);
-
-    m.rotation.set(
+    mesh.rotation.set(
       Math.random() * Math.PI,
       Math.random() * Math.PI,
       Math.random() * Math.PI
     );
 
-    root.add(m);
+    root.add(mesh);
 
     rainBills.push({
-      mesh: m,
+      mesh,
       speed: .8 + Math.random() * 1.5,
       spin: (Math.random() - .5) * 3,
       offset: Math.random() * 7,
@@ -1662,324 +1672,307 @@ function startRain() {
 
   $('panel').classList.add('hide');
   $('cashUI').classList.add('active');
-
   $('bigText').classList.add('show');
 
-  wait(() => {
+  schedule(() => {
     $('bigText').classList.remove('show');
   }, 1800);
 
-  status('돈비 반경 8m / 길게 눌러 수집');
+  setStatus('MONEY RAIN · 버튼을 길게 눌러 수집');
 }
 
 function updateRain(dt) {
-  for (const b of rainBills) {
-    if (elapsed - rainStarted < b.delay) {
-      continue;
-    }
+  for (const item of rainBills) {
+    if (elapsed - rainStarted < item.delay) continue;
 
-    const m = b.mesh;
+    const mesh = item.mesh;
 
-    m.position.y -= b.speed * dt;
+    mesh.position.y -= item.speed * dt;
 
-    m.position.x +=
-      Math.sin(elapsed * 2 + b.offset) * dt * .26;
+    mesh.position.x +=
+      Math.sin(elapsed * 2 + item.offset) * dt * .26;
 
-    m.position.z +=
-      Math.cos(elapsed + b.offset) * dt * .14;
+    mesh.position.z +=
+      Math.cos(elapsed + item.offset) * dt * .14;
 
-    // 반경 8m를 벗어나지 않도록 제한
-    const r = Math.hypot(
-      m.position.x,
-      m.position.z
+    const radius = Math.hypot(
+      mesh.position.x,
+      mesh.position.z
     );
 
-    if (r > RAIN_RADIUS) {
-      m.position.x *= RAIN_RADIUS / r;
-      m.position.z *= RAIN_RADIUS / r;
+    if (radius > RAIN_RADIUS) {
+      mesh.position.x *= RAIN_RADIUS / radius;
+      mesh.position.z *= RAIN_RADIUS / radius;
     }
 
-    m.rotation.x += dt * b.spin;
-    m.rotation.y += dt * (b.spin + 1);
-    m.rotation.z += dt * .7;
+    mesh.rotation.x += dt * item.spin;
+    mesh.rotation.y += dt * (item.spin + 1);
+    mesh.rotation.z += dt * .7;
 
-    if (m.position.y < .08) {
-      rainPosition(m);
-      m.material = mat();
+    if (mesh.position.y < .08) {
+      setRainPosition(mesh);
+      mesh.material = randomBillMaterial();
     }
   }
-}
-
-// =====================================================
-// ATM 인출 인터랙션
-// =====================================================
-
-function withdraw() {
-  if (
-    !ready ||
-    phase !== 'ready' ||
-    !screenOpen ||
-    (mode !== 'preview' && !gpsInRange)
-  ) {
-    return;
-  }
-
-  phase = 'processing';
-  updateButton();
-
-  message('PROCESSING...');
-  drawScreen();
-
-  beep(600, .13);
-
-  // 현금 배출 시작
-  wait(() => {
-    if (phase !== 'processing') return;
-
-    slotRunning = true;
-    slotAcc = 0;
-
-    for (let i = 0; i < 6; i++) {
-      emit();
-    }
-
-    message('현금 배출 중');
-  }, 400);
-
-  // 오류 및 JACKPOT 전환
-  wait(() => {
-    if (phase !== 'processing') return;
-
-    $('flash').style.opacity = '.45';
-
-    beep(150, .4, 'sawtooth');
-
-    wait(() => {
-      $('flash').style.opacity = '0';
-    }, 220);
-
-  }, 1900);
-
-  // 돈비 시작
-  wait(() => {
-    if (phase === 'processing') {
-      startRain();
-    }
-  }, 2700);
-}
-
-function updateButton() {
-  $('withdraw').disabled = !(
-    ready &&
-    screenOpen &&
-    phase === 'ready' &&
-    (mode === 'preview' || gpsInRange)
-  );
 }
 
 // =====================================================
 // 금액 선택
 // =====================================================
 
-function selectAmount(v) {
+function selectAmount(value) {
   if (phase !== 'ready') return;
 
-  amount = v;
+  amount = value;
 
-  document.querySelectorAll('.amount').forEach(b => {
-    b.classList.toggle(
+  document.querySelectorAll('.amount').forEach(button => {
+    button.classList.toggle(
       'active',
-      Number(b.dataset.value) === v
+      Number(button.dataset.value) === value
     );
   });
 
   drawScreen();
-  beep(750, .06);
+  beep(750, .07);
 }
 
-document.querySelectorAll('.amount').forEach(b => {
-  b.onclick = () => {
-    selectAmount(Number(b.dataset.value));
+document.querySelectorAll('.amount').forEach(button => {
+  button.onclick = () => {
+    selectAmount(Number(button.dataset.value));
   };
 });
 
+function updateWithdrawButton() {
+  $('withdraw').disabled = !(
+    ready &&
+    screenOpen &&
+    phase === 'ready' &&
+    (mode === 'preview' || (gpsInRange && root?.visible))
+  );
+}
+
 // =====================================================
-// ATM 터치 → 금액 설정 화면
+// ATM 터치
 // =====================================================
 
 function openTerminal() {
-  if (phase !== 'ready' || !ready) return;
+  if (!ready || phase !== 'ready') return;
 
   screenOpen = true;
 
-  // 3D 디스플레이를 활성화
   $('panel').classList.remove('hide');
 
   drawScreen();
-  updateButton();
+  updateWithdrawButton();
 
-  status('ATM 화면에서 금액을 선택하세요');
-
+  setStatus('ATM 금액 선택 화면 활성화');
   beep(850, .1);
 }
 
-function screenTouch(e) {
+function handleATMClick(event) {
   if (
-    phase !== 'ready' ||
     !ready ||
+    phase !== 'ready' ||
     !camera ||
-    e.target.tagName !== 'CANVAS'
+    !screenPlane ||
+    event.target.tagName !== 'CANVAS'
   ) {
     return;
   }
 
-  const rect = e.target.getBoundingClientRect();
+  const rect = event.target.getBoundingClientRect();
 
-  pointer.set(
-    (e.clientX - rect.left) / rect.width * 2 - 1,
-    -((e.clientY - rect.top) / rect.height) * 2 + 1
-  );
+  pointer.x =
+    ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+  pointer.y =
+    -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
   raycaster.setFromCamera(pointer, camera);
 
-  // ATM 디스플레이 터치
-  const hits = raycaster.intersectObject(screenPlane);
+  const screenHits = raycaster.intersectObject(screenPlane);
 
-  if (hits.length) {
+  if (screenHits.length) {
     if (!screenOpen) {
       openTerminal();
       return;
     }
 
-    const uv = hits[0].uv;
+    const uv = screenHits[0].uv;
 
     const x = uv.x * 768;
     const y = (1 - uv.y) * 576;
 
-    // WITHDRAW 영역
-    if (y > 418) {
+    if (y >= 418 && y <= 523) {
       withdraw();
       return;
     }
 
-    // 금액 선택 영역
-    if (y > 300 && y < 389) {
-      selectAmount(
-        [10, 100, 1000][
-          Math.min(2, Math.floor(x / 256))
-        ]
+    if (y >= 299 && y <= 389) {
+      const index = Math.min(
+        2,
+        Math.floor((x - 37) / 236)
       );
+
+      if (index >= 0) {
+        selectAmount([10, 100, 1000][index]);
+      }
+
       return;
     }
 
     return;
   }
 
-  // 기계 본체를 눌러도 ATM UI 활성화
-  const atmHits = raycaster.intersectObject(
-    atm,
-    true
-  );
+  // ATM 본체를 눌러도 디지털 화면 표시
+  const hits = raycaster.intersectObject(fit, true);
 
-  if (atmHits.length) {
+  if (hits.length) {
     openTerminal();
   }
 }
 
-window.addEventListener('pointerup', screenTouch);
+window.addEventListener('pointerup', handleATMClick);
 
 // =====================================================
-// 길게 누르는 현금 쓸어담기
+// 돈 인출
 // =====================================================
 
-function stopSweep() {
+function withdraw() {
+  if (
+    !ready ||
+    !screenOpen ||
+    phase !== 'ready' ||
+    (mode !== 'preview' && !gpsInRange)
+  ) {
+    return;
+  }
+
+  phase = 'processing';
+
+  updateWithdrawButton();
+  setMessage('PROCESSING...');
+  drawScreen();
+
+  beep(600, .13);
+
+  schedule(() => {
+    if (phase !== 'processing') return;
+
+    slotRunning = true;
+    slotAccumulator = 0;
+
+    for (let i = 0; i < 6; i++) {
+      emitSlotBill();
+    }
+
+    setMessage('현금 배출 중...');
+  }, 400);
+
+  schedule(() => {
+    if (phase !== 'processing') return;
+
+    $('flash').style.opacity = '.45';
+
+    beep(150, .4, 'sawtooth');
+
+    schedule(() => {
+      $('flash').style.opacity = '0';
+    }, 220);
+  }, 1900);
+
+  schedule(() => {
+    if (phase === 'processing') {
+      startRain();
+    }
+  }, 2700);
+}
+
+$('withdraw').onclick = withdraw;
+
+// =====================================================
+// 현금 쓸어담기 (길게 누르기)
+// =====================================================
+
+function stopSweeping() {
   sweeping = false;
-
   $('sweepBtn').classList.remove('pressed');
 }
 
-function startSweep(e) {
+function startSweeping(event) {
   if (phase !== 'rain') return;
 
-  e.preventDefault();
+  event.preventDefault();
 
   sweeping = true;
-
   $('sweepBtn').classList.add('pressed');
 
-  if (e.pointerId !== undefined) {
-    $('sweepBtn').setPointerCapture(e.pointerId);
+  if (event.pointerId !== undefined) {
+    $('sweepBtn').setPointerCapture(event.pointerId);
   }
 }
 
-// 누르는 순간 수집 시작
 $('sweepBtn').addEventListener(
   'pointerdown',
-  startSweep
+  startSweeping
 );
 
-// 손을 떼면 즉시 중지
 [
   'pointerup',
   'pointercancel',
   'lostpointercapture'
 ].forEach(name => {
-  $('sweepBtn').addEventListener(
-    name,
-    stopSweep
-  );
+  $('sweepBtn').addEventListener(name, stopSweeping);
 });
 
-// 다른 창으로 이동하면 중지
-window.addEventListener('blur', stopSweep);
+window.addEventListener('blur', stopSweeping);
 
-document.addEventListener(
-  'visibilitychange',
-  () => {
-    if (document.hidden) {
-      stopSweep();
-    }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopSweeping();
   }
-);
+});
 
-// 누르고 있는 동안 매초 금액 누적
-function updateSweep(dt) {
+function updateSweeping(dt) {
   if (!sweeping || phase !== 'rain') return;
 
-  sweepAcc += dt * 12;
+  sweepAccumulator += dt * 12;
 
   let changed = false;
 
-  while (sweepAcc >= 1) {
-    collected += [
+  while (sweepAccumulator >= 1) {
+    const values = [
       1000,
       2000,
       10000,
       100000
-    ][Math.floor(Math.random() * 4)];
+    ];
 
-    sweepAcc--;
+    collected += values[
+      Math.floor(Math.random() * values.length)
+    ];
+
+    sweepAccumulator--;
     changed = true;
   }
 
   if (changed) {
     $('collectedAmount').textContent =
-      fmt(collected);
+      formatMoney(collected);
   }
 }
 
 // =====================================================
-// 빈티지 통장 잔고 조회
+// 통장 잔고 조회
 // =====================================================
 
-function bank() {
+function showBank() {
   if (phase !== 'rain') return;
 
-  stopSweep();
+  stopSweeping();
 
   const bonus =
-    BONUS_BASE +
-    Math.floor(collected * .07);
+    BONUS_BASE + Math.floor(collected * .07);
 
   const subtotal =
     INITIAL_BALANCE + collected;
@@ -1987,52 +1980,50 @@ function bank() {
   const total =
     subtotal + bonus;
 
-  $('earnedRow').textContent = fmt(collected);
-  $('runningRow').textContent = fmt(subtotal);
+  $('earnedRow').textContent = formatMoney(collected);
+  $('runningRow').textContent = formatMoney(subtotal);
 
-  $('bonusRow').textContent = fmt(bonus);
-  $('finalRow').textContent = fmt(total);
+  $('bonusRow').textContent = formatMoney(bonus);
+  $('finalRow').textContent = formatMoney(total);
 
-  $('finalBalance').textContent = fmt(total);
+  $('finalBalance').textContent = formatMoney(total);
 
   $('bankModal').classList.add('open');
 
   beep(880, .2);
 }
 
-$('bankBtn').onclick = bank;
+$('bankBtn').onclick = showBank;
 
 $('backToRain').onclick = () => {
   $('bankModal').classList.remove('open');
 };
 
-$('restartGame').onclick = () => {
-  reset();
-};
+$('restartGame').onclick = reset;
 
 // =====================================================
 // 초기화
 // =====================================================
 
 function reset() {
-  timers.forEach(clearTimeout);
-  timers = [];
+  clearTimers();
 
-  stopSweep();
+  stopSweeping();
 
   phase = 'ready';
-  slotRunning = false;
-  slotAcc = 0;
-  sweepAcc = 0;
   screenOpen = false;
 
-  slotBills.forEach(b => {
-    b.active = false;
-    b.mesh.visible = false;
+  slotRunning = false;
+  slotAccumulator = 0;
+  sweepAccumulator = 0;
+
+  slotBills.forEach(item => {
+    item.active = false;
+    item.mesh.visible = false;
   });
 
-  rainBills.forEach(b => {
-    root?.remove(b.mesh);
+  rainBills.forEach(item => {
+    root?.remove(item.mesh);
   });
 
   rainBills = [];
@@ -2043,21 +2034,19 @@ function reset() {
 
   $('cashUI').classList.remove('active');
   $('panel').classList.add('hide');
-
   $('bankModal').classList.remove('open');
-  $('bigText').classList.remove('show');
 
+  $('bigText').classList.remove('show');
   $('flash').style.opacity = '0';
 
-  message('금액을 선택하세요');
+  setMessage('금액을 선택하세요.');
 
   drawScreen();
-  updateButton();
+  updateWithdrawButton();
 
-  status('ATM을 터치하세요');
+  setStatus('ATM을 터치하세요.');
 }
 
-$('withdraw').onclick = withdraw;
 $('resetBtn').onclick = reset;
 
 // =====================================================
@@ -2069,20 +2058,19 @@ function animate() {
 
   requestAnimationFrame(animate);
 
-  const dt = Math.min(
-    clock.getDelta(),
-    .05
-  );
+  const dt = Math.min(clock.getDelta(), .05);
 
   elapsed += dt;
 
-  updateSlot(dt);
+  updateSlotBills(dt);
   updateRain(dt);
-  updateSweep(dt);
+  updateSweeping(dt);
 
-  controls?.update();
+  if (controls) {
+    controls.update();
+  }
 
-  if (mode === 'preview') {
+  if (mode === 'preview' && renderer) {
     renderer.render(scene, camera);
   }
 }
@@ -2091,51 +2079,55 @@ function animate() {
 // 실행
 // =====================================================
 
-async function start(selected) {
+async function start(selectedMode) {
   if (running || starting) return;
 
   starting = true;
-  mode = selected;
+  mode = selectedMode;
 
   $('modeLabel').textContent =
-    selected === 'preview'
-      ? '3D PREVIEW'
-      : selected === 'local'
-        ? 'LOCAL AR'
-        : 'GPS AR';
+    selectedMode === 'preview' ? '3D PREVIEW' :
+    selectedMode === 'local' ? 'LOCAL AR' :
+    'GPS AR';
 
   $('loadingScreen').style.display = 'flex';
-  $('loadError').style.display = 'none';
+  $('errorText').style.display = 'none';
 
-  progress(0, '파일 확인 중');
+  setProgress(0, '파일 확인 중...');
 
   try {
-    await preload();
+    await preloadAssets();
 
     if (mode === 'preview') {
-      preview();
+      setupPreview();
     } else {
-      await ar(mode === 'local');
+      await setupAR(mode === 'local');
     }
 
-    progress(96, 'ATM 화면 구성 중');
+    setProgress(95, 'ATM 장면 생성 중...');
 
-    build();
+    buildATM();
 
-    progress(100, 'READY');
+    setProgress(100, 'READY');
 
     running = true;
     clock.start();
+
     animate();
 
     $('startScreen').classList.add('hide');
+
     $('loadingScreen').style.display = 'none';
 
-  } catch (e) {
-    err(e);
+  } catch (error) {
+    showError(error);
     starting = false;
   }
 }
+
+// =====================================================
+// 시작 버튼
+// =====================================================
 
 $('previewStart').onclick = () => {
   start('preview');
@@ -2147,10 +2139,6 @@ $('localStart').onclick = () => {
 
 $('gpsStart').onclick = () => {
   start('gps');
-};
-
-$('retry').onclick = () => {
-  location.reload();
 };
 
 // =====================================================
@@ -2173,5 +2161,6 @@ window.addEventListener('resize', () => {
 });
 
 </script>
+
 </body>
 </html>

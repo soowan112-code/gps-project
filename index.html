@@ -61,34 +61,50 @@ let targetLatitude=GPS_LAT,targetLongitude=GPS_LNG;
 let arGroundOffset=-1.4,soundEnabled=false,audioContext=null,assets={},billMaterials=[],slotBills=[],rainBills=[];
 let slotRunning=false,slotAccumulator=0,elapsed=0,rainStarted=0,collected=0,sweeping=false,sweepAccumulator=0,timers=[];
 const loader=new GLTFLoader(),textureLoader=new THREE.TextureLoader(),clock=new THREE.Clock();
-// GPS updates can jump several metres even while the user is standing still.
-// Keep one shared world anchor and smooth ONLY the camera's horizontal position.
-const GPS_JITTER_METERS=2.5, GPS_SMOOTH_SPEED=2.8;
-let stableGps=null,shownGps=null,wantedGps=null;
+// LocAR moves the camera every time the phone reports a GPS fix. Keep the
+// object anchored in world space; filter the camera position in ONE place.
+// Near-field tracking is approximate with GPS: no visual SLAM is available.
+const GPS_DEADBAND_METERS=2.8;
+const GPS_MAX_REASONABLE_JUMP=20;
+const GPS_CAMERA_LERP=1.35;
+let anchorCameraXZ=null,filteredCameraXZ=null,lastAcceptedFix=null;
+let lastGpsFixTime=0;
 function stabilizeGps(p){
-  if(!camera||!p||!Number.isFinite(p.latitude)||!Number.isFinite(p.longitude))return;
-  // LocAR has just put its newest GPS estimate into camera.position.
-  const observed=new THREE.Vector2(camera.position.x,camera.position.z);
-  if(!shownGps){
-    shownGps=observed.clone();wantedGps=observed.clone();
-    stableGps={lat:p.latitude,lng:p.longitude};
+  if(!camera||!locar||!Number.isFinite(p?.latitude)||!Number.isFinite(p?.longitude))return;
+  let xy;
+  try{xy=locar.lonLatToWorldCoords(p.longitude,p.latitude)}catch(e){return}
+  if(!xy||!xy.every(Number.isFinite))return;
+  const reported=new THREE.Vector2(xy[0],xy[1]);
+  if(!anchorCameraXZ){
+    anchorCameraXZ=reported.clone();
+    filteredCameraXZ=reported.clone();
+    lastAcceptedFix={lat:p.latitude,lng:p.longitude};
+    lastGpsFixTime=Date.now();
+    camera.position.x=reported.x;
+    camera.position.z=reported.y;
     return;
   }
-  const moved=distanceMeters(stableGps.lat,stableGps.lng,p.latitude,p.longitude);
+  const move=distanceMeters(lastAcceptedFix.lat,lastAcceptedFix.lng,p.latitude,p.longitude);
   const accuracy=Number.isFinite(p.accuracy)?p.accuracy:100;
-  // Reject tiny GPS fluctuations and obvious jumps from poor fixes.
-  if(moved>=GPS_JITTER_METERS && !(accuracy>30 && moved<Math.min(30,accuracy*.5))){
-    stableGps={lat:p.latitude,lng:p.longitude};
-    wantedGps.copy(observed);
+  const interval=Math.max(1,(Date.now()-lastGpsFixTime)/1000);
+  // Ignore small random GPS wander, low-quality jumps and implausible changes.
+  // A sustained real walk greater than the deadband is allowed to move the camera.
+  if(move>=GPS_DEADBAND_METERS &&
+      !(accuracy>25&&move<Math.min(accuracy*.7,25)) &&
+      !(move>GPS_MAX_REASONABLE_JUMP&&move/interval>4)){
+    lastAcceptedFix={lat:p.latitude,lng:p.longitude};
+    anchorCameraXZ.copy(reported);
+    lastGpsFixTime=Date.now();
   }
-  // Undo the instantaneous jump; animation loop will approach wantedGps gradually.
-  camera.position.x=shownGps.x;camera.position.z=shownGps.y;
+  camera.position.x=filteredCameraXZ.x;
+  camera.position.z=filteredCameraXZ.y;
 }
 function updateStableCamera(dt){
-  if(!camera||!shownGps||!wantedGps)return;
-  const alpha=1-Math.exp(-GPS_SMOOTH_SPEED*dt);
-  shownGps.lerp(wantedGps,alpha);
-  camera.position.x=shownGps.x;camera.position.z=shownGps.y;
+  if(!camera||!anchorCameraXZ||!filteredCameraXZ)return;
+  const alpha=1-Math.exp(-GPS_CAMERA_LERP*dt);
+  filteredCameraXZ.lerp(anchorCameraXZ,alpha);
+  camera.position.x=filteredCameraXZ.x;
+  camera.position.z=filteredCameraXZ.y;
 }
 
 const billGeometry=new THREE.PlaneGeometry(.245,.104),raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -155,8 +171,8 @@ async function setupAR(){
           forward.y=0;
           if(forward.lengthSq()<.001)forward.set(0,0,-1);
           forward.normalize();
-          root.position.x=camera.position.x+forward.x*LOCAL_ATM_DISTANCE_METERS;
-          root.position.z=camera.position.z+forward.z*LOCAL_ATM_DISTANCE_METERS;
+          root.position.x=filteredCameraXZ.x+forward.x*LOCAL_ATM_DISTANCE_METERS;
+          root.position.z=filteredCameraXZ.y+forward.z*LOCAL_ATM_DISTANCE_METERS;
           // The front face of the ATM looks toward the viewer at placement.
           root.rotation.y=Math.atan2(-forward.x,-forward.z);
         }else{
@@ -175,7 +191,7 @@ async function setupAR(){
       // The local anchor is frozen after initial placement; GPS distance only gates the actual site.
       gpsInRange=mode==='local'||d<=50;
       root.visible=gpsInRange;
-      status(mode==='local'?'테스트 모드 · 시작 위치에서 약 1.3m 앞에 고정':
+      status(mode==='local'?'테스트 모드 · ATM 위치 고정 (GPS 이동은 근사치)':
         gpsInRange?'ATM까지 약 '+Math.round(d)+'m':'지정 위치에서 '+Math.round(d)+'m 떨어져 있습니다');
     }
   });

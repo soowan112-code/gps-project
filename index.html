@@ -37,7 +37,7 @@ body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;d
 <div id="bottom"><div id="settings"><button id="soundBtn" class="small">소리 켜기</button><button id="resetBtn" class="small">초기화</button></div>
 <div id="panel" class="hide"><div id="panelLabel">ATM DISPLAY / LIVE MIRROR</div><canvas id="mirrorCanvas" width="768" height="576"></canvas><div id="mirrorHint">ATM 화면 실시간 미러링 · 금액 선택 후 WITHDRAW</div></div></div>
 <div id="cashUI"><div id="cashCounter"><small>CASH COLLECTED</small><div id="collectedAmount">$0</div></div><div id="collectControls"><button id="sweepBtn"><span class="main">현금 쓸어담기</span><span class="sub">HOLD TO COLLECT CASH</span></button><button id="bankBtn">통장 잔고 조회</button></div></div>
-<div id="startScreen"><div id="startBox"><h1>MONEY<br>RAIN</h1><p>ATM을 터치하면 디지털 화면이 열립니다.<br>금액 선택 후 출금하고 현금을 모아보세요.</p><button id="gpsStart" class="startBtn">GPS AR 시작하기</button><p>지정된 위치에서 카메라·위치·방향 센서 권한을 허용하세요.</p></div></div></div>
+<div id="startScreen"><div id="startBox"><h1>MONEY<br>RAIN</h1><p>ATM을 터치하면 디지털 화면이 열립니다.<br>금액 선택 후 출금하고 현금을 모아보세요.</p><button id="localStart" class="startBtn secondary">내 위치에서 테스트</button><button id="gpsStart" class="startBtn">실제 위치 GPS AR</button><p>두 모드 모두 카메라·위치·방향 센서 권한이 필요합니다.</p></div></div></div>
 <div id="loadingScreen"><div id="loadBox"><h1>MONEY RAIN</h1><div id="progress">0%</div><div id="track"><div id="bar"></div></div><div id="loadInfo">파일 준비 중...</div><div id="loadError"></div><button id="retry" class="startBtn">다시 시도</button></div></div>
 <div id="bankModal"><div class="bookWrap"><div class="passbook"><div class="bookTitle">DEPOSITOR'S COPY<br>PLEASE INFORM US OF ANY CHANGE OF ADDRESS<strong>LUCKY CASH SAVINGS</strong>PASSBOOK No. 000777</div><table class="ledger"><thead><tr><th>DATE</th><th>WITHDRAW</th><th>DEPOSIT</th><th>BALANCE</th></tr></thead><tbody><tr class="latest"><td>DEC-04-26</td><td>—</td><td id="earnedRow">$0</td><td id="runningRow">$0</td></tr><tr class="latest"><td>TOTAL</td><td>—</td><td>—</td><td id="finalRow">$0</td></tr></tbody></table><div class="total">TOTAL<b id="finalBalance">$0</b></div><div class="bookFoot">FICTIONAL AR GAME · NOT A REAL BANK ACCOUNT</div></div><div class="modalButtons"><button id="backToRain">돌아가기</button><button id="restartGame">다시 시작</button></div></div></div>
 <script type="module">
@@ -47,9 +47,11 @@ const $=id=>document.getElementById(id);
 const FILES={model:'./atm.glb',poster:'./lucky_cash_poster.png',video:'./atm_promo_casino.mp4'};
 const DOLLARS=[['dollar1.jpg',[.006,.20,.96,.65]],['dollar3.jpeg',[.028,.20,.95,.62]],['dollar4.jpeg',[.015,.02,.97,.94]],['dollar5.jpeg',[.01,.22,.98,.62]],['dollar6.webp',[.005,.005,.99,.99]]];
 const GPS_LAT=36.8506667,GPS_LNG=127.1519013,RAIN_RADIUS=8,SLOT_RATE=25,MAX_SLOT=85;
+const LOCAL_ATM_DISTANCE_METERS=4; // 테스트 모드에서 최초 GPS 위치의 북쪽 약 4m에 배치
 const RAIN_COUNT={10:65,100:160,1000:260};
 let scene,camera,renderer,controls,app,locar,root,atm,fit,screenPlane,screenTexture,screenContext,promoVideo,embeddedScreenMesh;
 let mode='',running=false,starting=false,ready=false,gpsInRange=false,amount=1000,phase='ready',screenOpen=false;
+let targetLatitude=GPS_LAT,targetLongitude=GPS_LNG;
 let arGroundOffset=-1.4,soundEnabled=false,audioContext=null,assets={},billMaterials=[],slotBills=[],rainBills=[];
 let slotRunning=false,slotAccumulator=0,elapsed=0,rainStarted=0,collected=0,sweeping=false,sweepAccumulator=0,timers=[];
 const loader=new GLTFLoader(),textureLoader=new THREE.TextureLoader(),clock=new THREE.Clock();
@@ -101,9 +103,16 @@ async function setupAR(){
     if(!p)return;
     if(!positioned){
       try{
-        const latitude=GPS_LAT;
-        const longitude=GPS_LNG;
-        locar.add(root,longitude,latitude,0);
+        // 두 모드는 동일한 AR 및 게임 로직을 사용하며 배치 좌표만 다릅니다.
+        // GPS 원점을 받은 다음 목표 좌표를 결정해야 LocAR 배치가 정상 작동합니다.
+        if(mode==='local'){
+          targetLatitude=p.latitude+LOCAL_ATM_DISTANCE_METERS/111320;
+          targetLongitude=p.longitude;
+        }else{
+          targetLatitude=GPS_LAT;
+          targetLongitude=GPS_LNG;
+        }
+        locar.add(root,targetLongitude,targetLatitude,0);
         // locar.add() resets the y coordinate when altitude 0 is supplied.
         root.position.y=arGroundOffset;
         positioned=true;
@@ -111,10 +120,12 @@ async function setupAR(){
       }catch(error){initialReject(error);return}
     }
     {
-      const d=distanceMeters(p.latitude,p.longitude,GPS_LAT,GPS_LNG);
-      gpsInRange=d<=50;
+      const d=distanceMeters(p.latitude,p.longitude,targetLatitude,targetLongitude);
+      // 테스트는 위치 제한 없이, 실제 전시 모드는 지정 지점에서 50m 이내만 이용.
+      gpsInRange=mode==='local'||d<=50;
       root.visible=gpsInRange;
-      status('ATM까지 '+Math.round(d)+'m');
+      status(mode==='local'?'테스트 모드 · ATM까지 약 '+Math.round(d)+'m':
+        gpsInRange?'ATM까지 약 '+Math.round(d)+'m':'지정 위치에서 '+Math.round(d)+'m 떨어져 있습니다');
     }
   });
   locar.on('gpserror',error=>{
@@ -172,8 +183,8 @@ $('bankBtn').onclick=bank;$('backToRain').onclick=()=>$('bankModal').classList.r
 function reset(){timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready';screenOpen=false;slotRunning=false;slotAccumulator=0;sweepAccumulator=0;slotBills.forEach(b=>{b.active=false;b.mesh.visible=false});rainBills.forEach(b=>root?.remove(b.mesh));rainBills=[];collected=0;$('collectedAmount').textContent='$0';$('cashUI').classList.remove('active');$('panel').classList.add('hide');$('bankModal').classList.remove('open');$('jackpot').classList.remove('show');$('flash').style.opacity='0';drawScreen();status('ATM을 터치하세요')}
 $('resetBtn').onclick=reset;
 function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSlot(dt);updateRain(dt);updateSweep(dt);}
-async function start(){if(running||starting)return;starting=true;mode='gps';$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(95,'ATM 화면 생성 중');build();progress(100,'READY');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
-$('gpsStart').onclick=start;$('retry').onclick=()=>location.reload();
+async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(95,'ATM 화면 생성 중');build();progress(100,'READY');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
+$('localStart').onclick=()=>start('local');$('gpsStart').onclick=()=>start('gps');$('retry').onclick=()=>location.reload();
 </script>
 </body>
 </html>

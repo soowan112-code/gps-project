@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MONEY RAIN ATM</title>
+<title>ATM</title>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.181.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.181.0/examples/jsm/"}}</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b2d29;color:white;font-family:Arial,sans-serif}button{font:inherit;cursor:pointer;touch-action:manipulation}#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}#hud{position:fixed;inset:0;z-index:10;pointer-events:none}#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.chip{padding:10px 12px;background:#071a1be8;border:1px solid #64cfba88;border-radius:8px;font-size:12px}#status{font-size:11px;color:#b4e2d4;margin-top:5px;max-width:215px}#bottom{position:absolute;bottom:16px;left:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:9px}#settings{display:flex;gap:8px;pointer-events:auto}.small{padding:10px 13px;background:#123a32;color:white;border:1px solid #78ae9c;border-radius:8px}#panel{pointer-events:auto;width:min(340px,100%);padding:13px;background:#04121ef2;border:1px solid #21efdf;border-radius:10px;box-shadow:0 0 16px #00eddb33}#panelLabel{font:11px monospace;color:#63fff1;letter-spacing:1px;margin:1px 0 8px}#mirrorCanvas{width:100%;height:auto;display:block;border:1px solid #23e5df;cursor:pointer;touch-action:manipulation;aspect-ratio:4/3}#mirrorHint{color:#a9dcdf;font:11px/1.5 monospace;margin-top:7px;text-align:center}#startScreen,#loadingScreen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#07140ff2;padding:20px;text-align:center;pointer-events:auto}#startBox,#loadBox{width:min(420px,100%)}#startBox h1,#loadBox h1{font-size:48px;line-height:1;color:#b8ffd1}#startBox p{font-size:13px;line-height:1.7;color:#d0e8dc}.startBtn{display:block;width:100%;padding:15px;margin:9px 0;border:0;border-radius:9px;background:#b8ffd1;color:#12331f;font-weight:bold}.startBtn.secondary{background:#294938;color:white}#loadingScreen{display:none;z-index:70}#progress{font-size:42px;font-weight:bold}#track{height:8px;background:#31533e;border-radius:8px;overflow:hidden}#bar{width:0;height:100%;background:#b8ffd1}#loadInfo,#loadError{font-size:12px;margin-top:15px;color:#c4d8ce;overflow-wrap:anywhere}#loadError{display:none;color:#ffb4b4}#retry{display:none}#flash{position:absolute;inset:0;background:#fff3c4;opacity:0;transition:opacity .2s}#jackpot{position:absolute;top:20%;width:100%;text-align:center;font-size:clamp(35px,11vw,88px);font-weight:900;color:#ffe08b;text-shadow:0 0 22px #ffca58;opacity:0;transform:scale(.65);transition:.3s}#jackpot.show{opacity:1;transform:scale(1)}#cashUI{position:absolute;inset:0;display:none;pointer-events:none}#cashUI.active{display:block}#cashCounter{position:absolute;top:88px;left:50%;transform:translateX(-50%);background:#071d1be8;border:1px solid #aeebc0;padding:12px 20px;min-width:220px;text-align:center;border-radius:8px}#cashCounter small{font:11px monospace;color:#c0dfca}#collectedAmount{font:bold 26px monospace;color:#ffe8a6;margin-top:5px}#collectControls{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 24px));pointer-events:auto;display:flex;flex-direction:column;gap:10px}#sweepBtn{padding:16px 14px;background:linear-gradient(180deg,#ffe8a6,#f6ca62);color:#152216;border:2px solid #fff6d7;border-radius:12px;font-weight:900;touch-action:none;user-select:none;box-shadow:0 10px 24px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px}#sweepBtn .main{font-size:20px}#sweepBtn .sub{font:700 11px monospace;letter-spacing:1px;opacity:.82}#sweepBtn.pressed{background:#efba47;transform:translateY(2px)}#bankBtn{padding:14px;background:#123b2c;border:1px solid #e6d3ab;color:white;border-radius:7px;font-weight:bold}#bankModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:#081611ed;padding:15px;pointer-events:auto}#bankModal.open{display:flex}.bookWrap{width:min(470px,100%);max-height:calc(100dvh - 30px);overflow:auto}.passbook{padding:24px 16px;background:#d5d0b8;color:#30382e;position:relative;border-radius:6px;box-shadow:0 14px 35px #0009,inset 0 0 35px #857c5755;font-family:'Courier New',monospace}.passbook:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.25;background:repeating-linear-gradient(0deg,transparent 0,transparent 7px,#857c6040 8px,transparent 9px)}.bookTitle{position:relative;text-align:center;font-size:10px;line-height:1.6;padding-bottom:19px}.bookTitle strong{display:block;font:700 21px Georgia,serif;margin:8px}.ledger{position:relative;width:100%;border-collapse:collapse;table-layout:fixed;font:bold clamp(9px,2.2vw,12px) 'Courier New',monospace}.ledger th,.ledger td{border:1px solid #69726680;padding:8px 2px;text-align:right;overflow-wrap:anywhere}.ledger th{background:#9ba38b66}.ledger th:first-child,.ledger td:first-child{text-align:left;width:24%}.latest{background:#acc09b66}.total{position:relative;text-align:center;margin-top:20px;font:bold 18px monospace}.total b{display:block;font-size:clamp(20px,5vw,28px);overflow-wrap:anywhere;margin-top:8px}.bookFoot{position:relative;border-top:1px solid #999e91;text-align:center;padding-top:12px;margin-top:18px;font:10px Georgia,serif}.modalButtons{display:flex;gap:8px;margin-top:11px}.modalButtons button{flex:1;padding:13px;background:#214c32;border:1px solid #dacda7;color:white;border-radius:6px}.hide{display:none!important}
@@ -52,8 +52,8 @@ body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;d
 <div id="bottom"><div id="settings"><button id="soundBtn" class="small">소리 켜기</button><button id="resetBtn" class="small">초기화</button></div>
 <div id="terminalBackdrop" class="hide"></div><div id="panel" class="hide"><div id="panelLabel"><span>ATM DISPLAY / LIVE MIRROR</span><button id="terminalClose" type="button" aria-label="닫기">×</button></div><canvas id="mirrorCanvas" width="768" height="576"></canvas><div id="terminalAmounts"><button class="terminalAmount" type="button" data-amount="10">$10</button><button class="terminalAmount" type="button" data-amount="100">$100</button><button class="terminalAmount" type="button" data-amount="1000">$1000</button></div><button id="terminalWithdraw" type="button">WITHDRAW</button><div id="terminalMessage" aria-live="polite"></div></div></div>
 <div id="cashUI"><div id="cashCounter"><small>CASH COLLECTED</small><div id="collectedAmount">$0</div></div><div id="collectControls"><button id="sweepBtn"><span class="main">현금 쓸어담기</span><span class="sub">HOLD TO COLLECT CASH</span></button><button id="bankBtn">통장 잔고 조회</button></div></div>
-<div id="startScreen"><div id="startBox"><h1>MONEY<br>RAIN</h1><p>ATM을 터치하면 디지털 화면이 열립니다.<br>금액 선택 후 출금하고 현금을 모아보세요.</p><button id="gpsStart" class="startBtn">GPS AR 시작하기</button><p>지정된 위치에서 카메라·위치·방향 센서 권한을 허용하세요.</p></div></div></div>
-<div id="loadingScreen"><div id="loadBox"><h1>MONEY RAIN</h1><div id="progress">0%</div><div id="track"><div id="bar"></div></div><div id="loadInfo">파일 준비 중...</div><div id="loadError"></div><button id="retry" class="startBtn">다시 시도</button></div></div>
+<div id="startScreen"><div id="startBox"><h1>ATM</h1><p>카메라를 통해 ATM을 찾아 터치해 보세요.</p><button id="localStart" class="startBtn secondary">내 위치에서 테스트</button><button id="gpsStart" class="startBtn">실제 위치 GPS AR</button><p>두 모드는 화면과 게임 기능이 동일합니다.<br>실제 위치 모드는 지정 좌표에서만 이용할 수 있습니다.</p></div></div></div>
+<div id="loadingScreen"><div id="loadBox"><h1>ATM</h1><div id="progress">0%</div><div id="track"><div id="bar"></div></div><div id="loadInfo">파일 준비 중...</div><div id="loadError"></div><button id="retry" class="startBtn">다시 시도</button></div></div>
 <div id="bankModal"><div class="bookWrap"><div class="passbook"><div class="bookTitle">DEPOSITOR'S COPY<br>PLEASE INFORM US OF ANY CHANGE OF ADDRESS<strong>LUCKY CASH SAVINGS</strong>PASSBOOK No. 000777</div><table class="ledger"><thead><tr><th>DATE</th><th>WITHDRAW</th><th>DEPOSIT</th><th>BALANCE</th></tr></thead><tbody><tr class="latest"><td>DEC-04-26</td><td>—</td><td id="earnedRow">$0</td><td id="runningRow">$0</td></tr><tr class="latest"><td>TOTAL</td><td>—</td><td>—</td><td id="finalRow">$0</td></tr></tbody></table><div class="total">TOTAL<b id="finalBalance">$0</b></div><div class="bookFoot">FICTIONAL AR GAME · NOT A REAL BANK ACCOUNT</div></div><div class="modalButtons"><button id="backToRain">돌아가기</button><button id="restartGame">다시 시작</button></div></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -62,6 +62,9 @@ const $=id=>document.getElementById(id);
 const FILES={model:'./atm.glb',poster:'./lucky_cash_poster.png',video:'./atm_promo_casino.mp4'};
 const DOLLARS=[['dollar1.jpg',[.006,.20,.96,.65]],['dollar3.jpeg',[.028,.20,.95,.62]],['dollar4.jpeg',[.015,.02,.97,.94]],['dollar5.jpeg',[.01,.22,.98,.62]],['dollar6.webp',[.005,.005,.99,.99]]];
 const GPS_LAT=36.8506667,GPS_LNG=127.1519013,RAIN_RADIUS=8,SLOT_RATE=25,MAX_SLOT=85;
+// Set to false before final exhibition deployment to hide local test mode.
+const ENABLE_LOCAL_TEST=true;
+const TEST_DISTANCE_METERS=4;
 const RAIN_COUNT={10:65,100:160,1000:260};
 let scene,camera,renderer,controls,app,locar,root,atm,fit,screenPlane,screenTexture,screenContext,promoVideo,embeddedScreenMesh;
 let mode='',running=false,starting=false,ready=false,gpsInRange=false,amount=1000,phase='ready',screenOpen=false;
@@ -109,6 +112,7 @@ async function setupAR(){
   root=new THREE.Group();
   // Do not call locar.add() until the first gpsupdate has established its origin.
   let positioned=false;
+  let testLatitude=null,testLongitude=null;
   let initialResolve,initialReject;
   const initialGps=new Promise((resolve,reject)=>{initialResolve=resolve;initialReject=reject});
   locar.on('gpsupdate',ev=>{
@@ -116,8 +120,15 @@ async function setupAR(){
     if(!p)return;
     if(!positioned){
       try{
-        const latitude=GPS_LAT;
-        const longitude=GPS_LNG;
+        // In local test mode, pin the same ATM roughly 4 m north of the
+        // first valid GPS fix. In live mode, use the exhibition coordinate.
+        // Both modes use the identical AR rendering and game logic.
+        if(mode==='local'){
+          testLatitude=p.latitude+TEST_DISTANCE_METERS/111320;
+          testLongitude=p.longitude;
+        }
+        const latitude=mode==='local'?testLatitude:GPS_LAT;
+        const longitude=mode==='local'?testLongitude:GPS_LNG;
         locar.add(root,longitude,latitude,0);
         // locar.add() resets the y coordinate when altitude 0 is supplied.
         root.position.y=arGroundOffset;
@@ -126,11 +137,14 @@ async function setupAR(){
       }catch(error){initialReject(error);return}
     }
     {
-      const d=distanceMeters(p.latitude,p.longitude,GPS_LAT,GPS_LNG);
-      gpsInRange=d<=50;
+      const d=distanceMeters(p.latitude,p.longitude,
+        mode==='local'?testLatitude:GPS_LAT,
+        mode==='local'?testLongitude:GPS_LNG);
+      gpsInRange=mode==='local'||d<=50;
       root.visible=gpsInRange;
       updateInstruction();
-      status('ATM까지 '+Math.round(d)+'m');
+      status(mode==='local'?'현재 위치 테스트 · ATM 약 '+Math.round(d)+'m':
+        'ATM까지 '+Math.round(d)+'m');
     }
   });
   locar.on('gpserror',error=>{
@@ -199,8 +213,11 @@ $('bankBtn').onclick=bank;$('backToRain').onclick=()=>$('bankModal').classList.r
 function reset(){timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready';screenOpen=false;slotRunning=false;slotAccumulator=0;sweepAccumulator=0;slotBills.forEach(b=>{b.active=false;b.mesh.visible=false});rainBills.forEach(b=>root?.remove(b.mesh));rainBills=[];collected=0;$('collectedAmount').textContent='$0';$('cashUI').classList.remove('active');$('panel').classList.add('hide');$('terminalBackdrop').classList.add('hide');$('terminalMessage').textContent='';$('bankModal').classList.remove('open');$('jackpot').classList.remove('show');$('flash').style.opacity='0';drawScreen();updateInstruction();status('ATM을 터치하세요')}
 $('resetBtn').onclick=reset;
 function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSlot(dt);updateRain(dt);updateSweep(dt);}
-async function start(){if(running||starting)return;starting=true;mode='gps';$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(95,'ATM 화면 생성 중');build();progress(100,'READY');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
-$('gpsStart').onclick=start;$('retry').onclick=()=>location.reload();
+async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(95,'ATM 화면 생성 중');build();progress(100,'READY');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
+if(!ENABLE_LOCAL_TEST)$('localStart').remove();
+$('gpsStart').onclick=()=>start('gps');
+if(ENABLE_LOCAL_TEST)$('localStart').onclick=()=>start('local');
+$('retry').onclick=()=>location.reload();
 </script>
 </body>
 </html>

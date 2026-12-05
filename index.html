@@ -63,6 +63,11 @@ body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;d
 #cashCounter{top:max(58px,calc(env(safe-area-inset-top) + 52px))!important}
 #processingBanner{position:fixed;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);z-index:34;white-space:nowrap;max-width:calc(100vw - 24px);padding:9px 15px;background:rgba(4,18,28,.88);border:1px solid rgba(68,232,219,.7);border-radius:30px;font:700 13px Arial,sans-serif;color:white;pointer-events:none}
 @media(max-height:570px){#panel{padding:12px!important}#panelLabel{margin-bottom:8px!important}#terminalSelection{margin-bottom:8px}}
+/* Start controls must be operable independently of AR renderer loading. */
+#startScreen{z-index:1000!important;pointer-events:auto!important}
+#startBox,#startBox button{position:relative;pointer-events:auto!important}
+#loadingScreen{z-index:1100!important}
+#loadError{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -72,9 +77,60 @@ body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;d
 <div id="bottom">
 <div id="terminalBackdrop" class="hide"></div><div id="panel" class="hide"><div id="panelLabel"><span>ATM</span><button id="terminalClose" type="button" aria-label="닫기">×</button></div><canvas id="mirrorCanvas" width="768" height="576" aria-hidden="true"></canvas><div id="terminalIntro">SELECT YOUR AMOUNT</div><div id="terminalSelection">$1,000</div><div id="terminalAmounts"><button class="terminalAmount" type="button" data-amount="10">$10</button><button class="terminalAmount" type="button" data-amount="100">$100</button><button class="terminalAmount" type="button" data-amount="1000">$1000</button></div><button id="terminalWithdraw" type="button">WITHDRAW</button><div id="terminalMessage" aria-live="polite"></div></div></div>
 <div id="cashUI"><div id="cashCounter"><small>CASH COLLECTED</small><div id="collectedAmount">$0</div></div><div id="collectControls"><button id="sweepBtn"><span class="main">현금 쓸어담기</span><span class="sub">HOLD TO COLLECT CASH</span></button><button id="bankBtn">통장 잔고 조회</button></div></div>
-<div id="startScreen"><div id="startBox"><h1>ATM</h1><p>카메라를 통해 ATM을 찾아 터치해 보세요.</p><button id="localStart" class="startBtn secondary">내 위치에서 테스트</button><button id="gpsStart" class="startBtn">실제 위치 GPS AR</button><p>두 모드는 화면과 게임 기능이 동일합니다.<br>실제 위치 모드는 지정 좌표에서만 이용할 수 있습니다.</p></div></div></div>
+<div id="startScreen" role="dialog" aria-label="게임 시작"><div id="startBox"><h1>ATM</h1><p>카메라를 통해 ATM을 찾아 터치해 보세요.</p><button id="localStart" type="button" class="startBtn secondary">내 위치에서 테스트</button><button id="gpsStart" type="button" class="startBtn">실제 위치 GPS AR</button><p>두 모드는 화면과 게임 기능이 동일합니다.<br>실제 위치 모드는 지정 좌표에서만 이용할 수 있습니다.</p></div></div></div>
 <div id="loadingScreen"><div id="loadBox"><h1>ATM</h1><div id="progress">0%</div><div id="track"><div id="bar"></div></div><div id="loadInfo">파일 준비 중...</div><div id="loadError"></div><button id="retry" class="startBtn">다시 시도</button></div></div>
 <div id="bankModal"><div class="bookWrap"><div class="passbook"><div class="bookTitle">DEPOSITOR'S COPY<br>PLEASE INFORM US OF ANY CHANGE OF ADDRESS<strong>LUCKY CASH SAVINGS</strong>PASSBOOK No. 000777</div><table class="ledger"><thead><tr><th>DATE</th><th>WITHDRAW</th><th>DEPOSIT</th><th>BALANCE</th></tr></thead><tbody><tr class="latest"><td>DEC-04-26</td><td>—</td><td id="earnedRow">$0</td><td id="runningRow">$0</td></tr><tr class="latest"><td>TOTAL</td><td>—</td><td>—</td><td id="finalRow">$0</td></tr></tbody></table><div class="total">TOTAL<b id="finalBalance">$0</b></div><div class="bookFoot">FICTIONAL AR GAME · NOT A REAL BANK ACCOUNT</div></div><div class="modalButtons"><button id="backToRain">돌아가기</button></div></div></div>
+<script>
+// Bind entry buttons before the Three.js module loads. An import/network failure
+// must never leave visually enabled buttons without feedback.
+(function(){
+  const $ = id => document.getElementById(id);
+  let engineReady = false;
+  let requestedMode = null;
+  let timeoutId = 0;
+  function showLoading(){
+    $('loadingScreen').style.display='flex';
+    $('progress').textContent='0%';
+    $('bar').style.width='0%';
+    $('loadInfo').textContent='AR 실행 준비 중...';
+    $('loadError').style.display='none';
+    $('retry').style.display='none';
+  }
+  function showFatal(message){
+    if(!requestedMode)return;
+    clearTimeout(timeoutId);
+    $('loadingScreen').style.display='flex';
+    $('loadInfo').textContent='실행할 수 없습니다';
+    $('loadError').style.display='block';
+    $('loadError').textContent=message;
+    $('retry').style.display='block';
+  }
+  function clickStart(mode){
+    if(requestedMode)return;
+    requestedMode=mode;
+    showLoading();
+    // If import failed, there must be a visible diagnostic instead of silence.
+    timeoutId=setTimeout(()=>{
+      if(!engineReady)showFatal('게임 엔진을 불러오지 못했습니다. 인터넷 연결과 브라우저 콘솔 오류를 확인한 뒤 다시 시도해 주세요.');
+    },12000);
+    window.dispatchEvent(new CustomEvent('atm:start-request',{detail:{mode}}));
+  }
+  $('localStart').addEventListener('click',()=>clickStart('local'));
+  $('gpsStart').addEventListener('click',()=>clickStart('gps'));
+  $('retry').addEventListener('click',()=>location.reload());
+  window.addEventListener('atm:engine-ready',()=>{
+    engineReady=true;
+    clearTimeout(timeoutId);
+    if(requestedMode)window.dispatchEvent(new CustomEvent('atm:start-request',{detail:{mode:requestedMode}}));
+  });
+  window.addEventListener('error',event=>{
+    if(!engineReady)showFatal('스크립트 오류: '+(event.message||'모듈 로딩 오류'));
+  });
+  window.addEventListener('unhandledrejection',event=>{
+    if(!engineReady)showFatal('모듈 오류: '+(event.reason?.message||String(event.reason)));
+  });
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -241,9 +297,8 @@ function reset(){timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready
 function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSlot(dt);updateRain(dt);updateSweep(dt);}
 async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(95,'ATM 화면 생성 중');build();progress(100,'READY');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
 if(!ENABLE_LOCAL_TEST)$('localStart').remove();
-$('gpsStart').onclick=()=>start('gps');
-if(ENABLE_LOCAL_TEST)$('localStart').onclick=()=>start('local');
-$('retry').onclick=()=>location.reload();
+window.addEventListener('atm:start-request',event=>start(event.detail?.mode==='local'?'local':'gps'));
+window.dispatchEvent(new Event('atm:engine-ready'));
 </script>
 </body>
 </html>

@@ -80,6 +80,8 @@ const LOCAL_ATM_DISTANCE_METERS=0.85; // 테스트 시작 시 카메라 정면 �
 const RAIN_COUNT={10:65,100:160,1000:260};
 let scene,camera,renderer,root,atm,fit,screenPlane,screenTexture,screenContext,promoVideo,embeddedScreenMesh;
 let xrAnchored=false,xrInitResolve,xrInitReject;
+let xrAnchorResolve,xrAnchorReject;
+let assetsPreloadPromise=null;
 let mode='',running=false,starting=false,ready=false,gpsInRange=false,amount=1000,phase='ready',screenOpen=false;
 let targetLatitude=GPS_LAT,targetLongitude=GPS_LNG;
 let soundEnabled=false,audioContext=null,assets={},billMaterials=[],slotBills=[],rainBills=[];
@@ -101,6 +103,13 @@ function loadGLB(url){return new Promise((res,rej)=>loader.load(url,res,undefine
 function loadTexture(url){return new Promise((res,rej)=>textureLoader.load(url,t=>{t.colorSpace=THREE.SRGBColorSpace;res(t)},undefined,()=>rej(Error(url+' 텍스처 로딩 실패'))))}
 function cropTexture(im,crop){const cv=document.createElement('canvas');cv.width=1024;cv.height=440;cv.getContext('2d').drawImage(im,crop[0]*im.width,crop[1]*im.height,crop[2]*im.width,crop[3]*im.height,0,0,1024,440);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 async function preload(){let done=0;const tasks=[['ATM',async()=>assets.model=await loadGLB(FILES.model)],...DOLLARS.map(([file,crop],i)=>['지폐 '+(i+1),async()=>{const im=await loadImage('./'+file);billMaterials[i]=new THREE.MeshBasicMaterial({map:cropTexture(im,crop),side:THREE.DoubleSide})}]),['WANTED 포스터',async()=>assets.poster=await loadTexture(FILES.poster)]];await Promise.all(tasks.map(async([name,fn])=>{await fn();progress(++done/tasks.length*90,name+' 준비 완료')}));if(!assets.model||billMaterials.length!==5||billMaterials.some(m=>!m))throw Error('파일 준비 실패')}
+// Download required assets while the visitor is still on the start screen.
+// Keep a single shared Promise; avoid downloading everything twice.
+function prepareAssets(){
+  if(!assetsPreloadPromise)assetsPreloadPromise=preload();
+  return assetsPreloadPromise;
+}
+prepareAssets().catch(err=>{console.error('Asset prefetch failed:',err);});
 function beep(freq=600,dur=.1,type='sine',volume=.065){if(!soundEnabled)return;try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+dur);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+dur)}catch(e){console.warn(e)}}
 function jackpotSound(){[523,659,784,1047,1318].forEach((f,i)=>delay(()=>beep(f,.22,'triangle',.09),i*115))}
 $('soundBtn').onclick=async()=>{soundEnabled=!soundEnabled;$('soundBtn').textContent=soundEnabled?'🔊':'🔇';$('soundBtn').setAttribute('aria-label',soundEnabled?'소리 끄기':'소리 켜기');$('soundBtn').title=soundEnabled?'소리 끄기':'소리 켜기';if(promoVideo){promoVideo.muted=!soundEnabled;promoVideo.volume=.7;if(soundEnabled)promoVideo.play().catch(console.warn)}if(soundEnabled){try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume()}catch(e){console.warn(e)}beep(830,.16);delay(()=>beep(1245,.17),125)}};
@@ -141,13 +150,13 @@ function placeRootOnce(){
   root.rotation.set(0,Math.atan2(-forward.x,-forward.z),0);
   root.visible=true;
   xrAnchored=true;
+  if(xrAnchorResolve)xrAnchorResolve();
   status('ATM 위치 고정 · 주변을 걸으며 관찰하세요');
   $('instruction').classList.remove('hide');
   $('loadInfo').textContent='공간 고정 완료';
 }
 async function setupAR(){
-  await verifyLocation();
-  progress(92,'공간 추적 엔진 연결 중');
+  progress(93,'공간 추적 엔진 연결 중');
   const XR8=await waitXR8();
   // 8th Wall Threejs camera pipeline uses this exact Three.js instance.
   window.THREE=THREE;
@@ -176,6 +185,7 @@ async function setupAR(){
     onException:(error)=>{console.error('XR8 pipeline error:',error);if(!started)xrInitReject(error)},
   };
   const initialized=new Promise((resolve,reject)=>{xrInitResolve=resolve;xrInitReject=reject});
+  const anchored=new Promise((resolve,reject)=>{xrAnchorResolve=resolve;xrAnchorReject=reject});
   XR8.addCameraPipelineModules([
     XR8.GlTextureRenderer.pipelineModule(),
     XR8.Threejs.pipelineModule(),
@@ -194,7 +204,10 @@ async function setupAR(){
   // XRExtras controls both drawing-buffer sizing and device rotation.
   XR8.run({canvas,allowedDevices:XR8.XrConfig.device().MOBILE});
   await Promise.race([initialized,new Promise((_,reject)=>setTimeout(()=>reject(Error('AR 카메라 초기화 시간 초과. Safari 또는 Chrome으로 열어 주세요.')),20000))]);
-  status('주변 바닥과 벽을 천천히 비춰 공간을 인식시켜 주세요');
+  progress(97,'주변 공간을 인식 중입니다. 휴대폰을 천천히 움직여 주세요.');
+  // Do not expose the camera view until the ATM model is in the tracked world.
+  await Promise.race([anchored,new Promise((_,reject)=>setTimeout(()=>reject(Error('공간 추적이 아직 준비되지 않았습니다. 밝고 특징이 있는 바닥이나 벽을 천천히 비춰주세요.')),35000))]);
+  status('ATM을 터치하세요');
 }
 function contactShadow(){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');const grad=ctx.createRadialGradient(128,128,12,128,128,127);grad.addColorStop(0,'rgba(0,0,0,.52)');grad.addColorStop(.38,'rgba(0,0,0,.34)');grad.addColorStop(.72,'rgba(0,0,0,.10)');grad.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,256,256);const texture=new THREE.CanvasTexture(canvas);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.23),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(0,.008,0);mesh.renderOrder=1;root.add(mesh)}
 function makeWearMap(){if(makeWearMap.shared)return makeWearMap.shared;const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),data=g.createImageData(256,256);let seed=1977;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<data.data.length;i+=4){const n=Math.floor(160+rnd()*85);data.data[i]=data.data[i+1]=data.data[i+2]=n;data.data[i+3]=255}g.putImageData(data,0,0);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);makeWearMap.shared=t;return t}
@@ -310,7 +323,30 @@ $('bankBtn').onclick=bank;$('backToRain').onclick=()=>$('bankModal').classList.r
 function reset(){if(xrAnchored)$('instruction').classList.remove('hide');timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready';screenOpen=false;slotRunning=false;slotAccumulator=0;sweepAccumulator=0;slotBills.forEach(b=>{b.active=false;b.mesh.visible=false});rainBills.forEach(b=>root?.remove(b.mesh));rainBills=[];collected=0;$('collectedAmount').textContent='$0';$('cashUI').classList.remove('active');$('panel').classList.add('hide');$('bankModal').classList.remove('open');$('jackpot').classList.remove('show');$('flash').style.opacity='0';drawScreen();status('ATM을 터치하세요')}
 
 function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSlot(dt);updateRain(dt);updateSweep(dt);}
-async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(100,'공간 인식 준비');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
+async function start(selectedMode='gps'){
+  if(running||starting)return;
+  starting=true;
+  mode=selectedMode;
+  $('loadingScreen').style.display='flex';
+  $('loadError').style.display='none';
+  $('retry').style.display='none';
+  $('startScreen').classList.add('hide');
+  progress(assets.model ? 90 : 0,'ATM과 공간 추적 준비 중');
+  try{
+    // Permissions can only be requested after the user taps Start.
+    // Location verification and asset downloading take place concurrently.
+    await Promise.all([prepareAssets(),verifyLocation(),waitXR8()]);
+    progress(92,'카메라 접근 및 공간 추적 준비 중');
+    // This resolves only after ATM is actually placed in the tracked world.
+    await setupAR();
+    progress(100,'ATM 준비 완료');
+    running=true;
+    clock.start();
+    animate();
+    // Release the loading cover only when ATM is already visible in AR.
+    $('loadingScreen').style.display='none';
+  }catch(e){failure(e);starting=false}
+}
 $('localStart').onclick=()=>start('local');$('gpsStart').onclick=()=>start('gps');$('retry').onclick=()=>location.reload();
 </script>
 </body>

@@ -36,11 +36,24 @@ body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;d
 #soundBtn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;background:rgba(7,26,27,.83);border:1px solid rgba(124,216,191,.65);border-radius:50%;font-size:21px;line-height:1;box-shadow:0 2px 10px #0007;pointer-events:auto;touch-action:manipulation}
 #soundBtn:active{transform:scale(.94)}
 #panel.hide{display:none!important}
+/* UI must remain above the camera and world-tracking rendering layers. */
+#hud{z-index:100!important;pointer-events:none}
+#camerafeed{z-index:0!important}
+#panel{z-index:140!important;pointer-events:auto!important}
+#cashUI{z-index:110}
+#bankModal{z-index:400!important}
+#startScreen{z-index:500!important}
+#loadingScreen{z-index:550!important}
+#settings{z-index:130!important}
+#instruction{position:fixed;top:max(65px,calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 36px);padding:9px 15px;border:1px solid #76cfc199;background:rgba(7,26,27,.86);border-radius:22px;color:#f0fff8;font:600 13px/1.4 Arial,sans-serif;text-align:center;pointer-events:none;z-index:125}
+#instruction.hide{display:none!important}
+#cashUI.active{display:block!important}
+@media(max-width:370px){#instruction{font-size:12px}}
 </style>
 </head>
 <body>
 <div id="stage"><canvas id="camerafeed"></canvas></div>
-<div id="hud"><div id="flash"></div><div id="jackpot">JACKPOT!</div>
+<div id="hud"><div id="flash"></div><div id="jackpot">JACKPOT!</div><div id="instruction" class="hide">ATM을 터치해서 현금을 인출하세요</div>
 <div id="top"><div class="chip"><b>MONEY RAIN ATM</b><div id="status">모드를 선택하세요.</div></div><div class="chip" id="modeLabel">READY</div></div>
 <div id="bottom"><div id="settings"><button id="soundBtn" class="small" type="button" aria-label="소리 켜기" title="소리 켜기">🔇</button></div>
 <div id="panel" class="hide"><div id="panelLabel">ATM DISPLAY / LIVE MIRROR</div><canvas id="mirrorCanvas" width="768" height="576"></canvas><div id="mirrorHint">ATM 화면 실시간 미러링 · 금액 선택 후 WITHDRAW</div></div></div>
@@ -61,7 +74,7 @@ let scene,camera,renderer,root,atm,fit,screenPlane,screenTexture,screenContext,p
 let xrAnchored=false,xrInitResolve,xrInitReject;
 let mode='',running=false,starting=false,ready=false,gpsInRange=false,amount=1000,phase='ready',screenOpen=false;
 let targetLatitude=GPS_LAT,targetLongitude=GPS_LNG;
-let arGroundOffset=-1.4,soundEnabled=false,audioContext=null,assets={},billMaterials=[],slotBills=[],rainBills=[];
+let soundEnabled=false,audioContext=null,assets={},billMaterials=[],slotBills=[],rainBills=[];
 let slotRunning=false,slotAccumulator=0,elapsed=0,rainStarted=0,collected=0,sweeping=false,sweepAccumulator=0,timers=[];
 const loader=new GLTFLoader(),textureLoader=new THREE.TextureLoader(),clock=new THREE.Clock();
 // Let LocAR own camera movement. Do not overwrite camera.position on GPS updates
@@ -113,11 +126,15 @@ function placeRootOnce(){
   forward.normalize();
   // One-time 1.3 m placement, not a camera-following parent or billboard.
   root.position.copy(here).addScaledVector(forward,1.3);
-  root.position.y=here.y-1.4;
+  // 8th Wall world tracking uses the detected ground plane as Y=0.
+  // build() already aligns the ATM model bottom with root-local Y=0.
+  // Never subtract a hard-coded camera height here: that buried the model.
+  root.position.y=0;
   root.rotation.set(0,Math.atan2(-forward.x,-forward.z),0);
   root.visible=true;
   xrAnchored=true;
   status('ATM 위치 고정 · 주변을 걸으며 관찰하세요');
+  $('instruction').classList.remove('hide');
   $('loadInfo').textContent='공간 고정 완료';
 }
 async function setupAR(){
@@ -261,19 +278,19 @@ function updateRain(dt){
     }
   }
 }
-function openTerminal(){if(!ready||phase!=='ready')return;screenOpen=true;$('panel').classList.remove('hide');drawScreen();status('ATM 화면과 조작창이 미러링 중');beep(850,.1)}
+function openTerminal(){if(!ready||phase!=='ready')return;screenOpen=true;$('instruction').classList.add('hide');$('panel').classList.remove('hide');drawScreen();status('ATM 화면과 조작창이 미러링 중');beep(850,.1)}
 function selectAmount(v){if(phase!=='ready')return;amount=v;drawScreen();beep(760,.075)}
 function screenAction(x,y){if(!ready||phase!=='ready')return;if(!screenOpen){openTerminal();return}if(y>=418&&y<=523&&x>=37&&x<=731){withdraw();return}if(y>=299&&y<=389){const i=Math.floor((x-37)/236);if(i>=0&&i<3&&x<=37+i*236+220)selectAmount([10,100,1000][i])}}
 $('mirrorCanvas').addEventListener('pointerup',e=>{const r=e.currentTarget.getBoundingClientRect();screenAction((e.clientX-r.left)/r.width*768,(e.clientY-r.top)/r.height*576)});
 window.addEventListener('pointerup',e=>{if(!ready||phase!=='ready'||!camera||e.target.tagName!=='CANVAS'||e.target===$('mirrorCanvas'))return;const bounds=e.target.getBoundingClientRect();pointer.set((e.clientX-bounds.left)/bounds.width*2-1,-((e.clientY-bounds.top)/bounds.height)*2+1);raycaster.setFromCamera(pointer,camera);const screenHits=raycaster.intersectObject(screenPlane);if(screenHits.length){const uv=screenHits[0].uv;screenAction(uv.x*768,(1-uv.y)*576);return}if(raycaster.intersectObject(fit,true).length)openTerminal()});
-function withdraw(){if(!ready||!screenOpen||phase!=='ready'||!gpsInRange||!root.visible)return;phase='processing';$('panel').classList.add('hide');drawScreen();beep(480,.16);delay(()=>{if(phase!=='processing')return;slotRunning=true;slotAccumulator=0;for(let i=0;i<6;i++)emit();beep(220,.18,'square',.035)},400);delay(()=>{if(phase!=='processing')return;$('flash').style.opacity='.45';beep(135,.48,'sawtooth');delay(()=>$('flash').style.opacity='0',230)},1900);delay(()=>{if(phase==='processing')startRain()},2700)}
+function withdraw(){if(!ready||!screenOpen||phase!=='ready'||!gpsInRange||!root.visible)return;phase='processing';$('instruction').classList.add('hide');$('panel').classList.add('hide');drawScreen();beep(480,.16);delay(()=>{if(phase!=='processing')return;slotRunning=true;slotAccumulator=0;for(let i=0;i<6;i++)emit();beep(220,.18,'square',.035)},400);delay(()=>{if(phase!=='processing')return;$('flash').style.opacity='.45';beep(135,.48,'sawtooth');delay(()=>$('flash').style.opacity='0',230)},1900);delay(()=>{if(phase==='processing')startRain()},2700)}
 function stopSweep(){sweeping=false;$('sweepBtn').classList.remove('pressed')}
 $('sweepBtn').addEventListener('pointerdown',e=>{if(phase!=='rain')return;e.preventDefault();sweeping=true;$('sweepBtn').classList.add('pressed');try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}beep(730,.06)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>$('sweepBtn').addEventListener(type,stopSweep));window.addEventListener('blur',stopSweep);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSweep()});
 function updateSweep(dt){if(!sweeping||phase!=='rain')return;sweepAccumulator+=dt*12;let changed=false;while(sweepAccumulator>=1){collected+=[1000,2000,10000,100000][Math.floor(Math.random()*4)];sweepAccumulator--;changed=true}if(changed){$('collectedAmount').textContent=fmt(collected);if(Math.random()<.19)beep(560+Math.random()*400,.045,'triangle',.027)}}
 function bank(){if(phase!=='rain')return;stopSweep();const total=collected;$('earnedRow').textContent=fmt(total);$('runningRow').textContent=fmt(total);$('finalRow').textContent=fmt(total);$('finalBalance').textContent=fmt(total);$('bankModal').classList.add('open');beep(880,.18)}
 $('bankBtn').onclick=bank;$('backToRain').onclick=()=>$('bankModal').classList.remove('open');$('restartGame').onclick=reset;
-function reset(){timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready';screenOpen=false;slotRunning=false;slotAccumulator=0;sweepAccumulator=0;slotBills.forEach(b=>{b.active=false;b.mesh.visible=false});rainBills.forEach(b=>root?.remove(b.mesh));rainBills=[];collected=0;$('collectedAmount').textContent='$0';$('cashUI').classList.remove('active');$('panel').classList.add('hide');$('bankModal').classList.remove('open');$('jackpot').classList.remove('show');$('flash').style.opacity='0';drawScreen();status('ATM을 터치하세요')}
+function reset(){if(xrAnchored)$('instruction').classList.remove('hide');timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready';screenOpen=false;slotRunning=false;slotAccumulator=0;sweepAccumulator=0;slotBills.forEach(b=>{b.active=false;b.mesh.visible=false});rainBills.forEach(b=>root?.remove(b.mesh));rainBills=[];collected=0;$('collectedAmount').textContent='$0';$('cashUI').classList.remove('active');$('panel').classList.add('hide');$('bankModal').classList.remove('open');$('jackpot').classList.remove('show');$('flash').style.opacity='0';drawScreen();status('ATM을 터치하세요')}
 
 function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSlot(dt);updateRain(dt);updateSweep(dt);}
 async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(100,'공간 인식 준비');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}

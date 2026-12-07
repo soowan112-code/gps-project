@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ATM</title>
 <!-- 8th Wall distributed SLAM runtime (binary-only license) -->
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1/dist/xrextras.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.181.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.181.0/examples/jsm/"}}</script>
 <style>
@@ -49,6 +50,13 @@ body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;d
 #instruction.hide{display:none!important}
 #cashUI.active{display:block!important}
 @media(max-width:370px){#instruction{font-size:12px}}
+
+/* 8th Wall: use one full-screen rendering canvas for both video and AR.
+   Never stretch the internal video independently from the tracking canvas. */
+html,body{width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;overflow:hidden!important;background:#000!important}
+#stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:hidden!important;z-index:0!important}
+#stage>#camerafeed,canvas#camerafeed{display:block!important;position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;z-index:0!important;touch-action:none!important;background:#000!important}
+#hud{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;z-index:100!important}
 </style>
 </head>
 <body>
@@ -172,9 +180,18 @@ async function setupAR(){
     XR8.GlTextureRenderer.pipelineModule(),
     XR8.Threejs.pipelineModule(),
     XR8.XrController.pipelineModule(),
+    // 8th Wall official mobile viewport sizing module (also handles rotation).
+    window.XRExtras?.FullWindowCanvas?.pipelineModule?.() || {
+      name:'atm-viewport-fallback',
+      onStart:()=>{
+        const c=document.getElementById('camerafeed');
+        c.style.width='100vw';c.style.height='100dvh';
+      },
+    },
     sceneModule,
   ]);
   const canvas=$('camerafeed');
+  // XRExtras controls both drawing-buffer sizing and device rotation.
   XR8.run({canvas,allowedDevices:XR8.XrConfig.device().MOBILE});
   await Promise.race([initialized,new Promise((_,reject)=>setTimeout(()=>reject(Error('AR 카메라 초기화 시간 초과. Safari 또는 Chrome으로 열어 주세요.')),20000))]);
   status('주변 바닥과 벽을 천천히 비춰 공간을 인식시켜 주세요');

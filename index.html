@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MONEY RAIN ATM</title>
+<title>ATM</title>
+<!-- 8th Wall distributed SLAM runtime (binary-only license) -->
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.181.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.181.0/examples/jsm/"}}</script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b2d29;color:white;font-family:Arial,sans-serif}button{font:inherit;cursor:pointer;touch-action:manipulation}#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}#hud{position:fixed;inset:0;z-index:10;pointer-events:none}#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.chip{padding:10px 12px;background:#071a1be8;border:1px solid #64cfba88;border-radius:8px;font-size:12px}#status{font-size:11px;color:#b4e2d4;margin-top:5px;max-width:215px}#bottom{position:absolute;bottom:16px;left:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:9px}#settings{display:flex;gap:8px;pointer-events:auto}.small{padding:10px 13px;background:#123a32;color:white;border:1px solid #78ae9c;border-radius:8px}#panel{pointer-events:auto;width:min(340px,100%);padding:13px;background:#04121ef2;border:1px solid #21efdf;border-radius:10px;box-shadow:0 0 16px #00eddb33}#panelLabel{font:11px monospace;color:#63fff1;letter-spacing:1px;margin:1px 0 8px}#mirrorCanvas{width:100%;height:auto;display:block;border:1px solid #23e5df;cursor:pointer;touch-action:manipulation;aspect-ratio:4/3}#mirrorHint{color:#a9dcdf;font:11px/1.5 monospace;margin-top:7px;text-align:center}#startScreen,#loadingScreen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#07140ff2;padding:20px;text-align:center;pointer-events:auto}#startBox,#loadBox{width:min(420px,100%)}#startBox h1,#loadBox h1{font-size:48px;line-height:1;color:#b8ffd1}#startBox p{font-size:13px;line-height:1.7;color:#d0e8dc}.startBtn{display:block;width:100%;padding:15px;margin:9px 0;border:0;border-radius:9px;background:#b8ffd1;color:#12331f;font-weight:bold}.startBtn.secondary{background:#294938;color:white}#loadingScreen{display:none;z-index:70}#progress{font-size:42px;font-weight:bold}#track{height:8px;background:#31533e;border-radius:8px;overflow:hidden}#bar{width:0;height:100%;background:#b8ffd1}#loadInfo,#loadError{font-size:12px;margin-top:15px;color:#c4d8ce;overflow-wrap:anywhere}#loadError{display:none;color:#ffb4b4}#retry{display:none}#flash{position:absolute;inset:0;background:#fff3c4;opacity:0;transition:opacity .2s}#jackpot{position:absolute;top:20%;width:100%;text-align:center;font-size:clamp(35px,11vw,88px);font-weight:900;color:#ffe08b;text-shadow:0 0 22px #ffca58;opacity:0;transform:scale(.65);transition:.3s}#jackpot.show{opacity:1;transform:scale(1)}#cashUI{position:absolute;inset:0;display:none;pointer-events:none}#cashUI.active{display:block}#cashCounter{position:absolute;top:88px;left:50%;transform:translateX(-50%);background:#071d1be8;border:1px solid #aeebc0;padding:12px 20px;min-width:220px;text-align:center;border-radius:8px}#cashCounter small{font:11px monospace;color:#c0dfca}#collectedAmount{font:bold 26px monospace;color:#ffe8a6;margin-top:5px}#collectControls{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 24px));pointer-events:auto;display:flex;flex-direction:column;gap:10px}#sweepBtn{padding:16px 14px;background:linear-gradient(180deg,#ffe8a6,#f6ca62);color:#152216;border:2px solid #fff6d7;border-radius:12px;font-weight:900;touch-action:none;user-select:none;box-shadow:0 10px 24px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px}#sweepBtn .main{font-size:20px}#sweepBtn .sub{font:700 11px monospace;letter-spacing:1px;opacity:.82}#sweepBtn.pressed{background:#efba47;transform:translateY(2px)}#bankBtn{padding:14px;background:#123b2c;border:1px solid #e6d3ab;color:white;border-radius:7px;font-weight:bold}#bankModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:#081611ed;padding:15px;pointer-events:auto}#bankModal.open{display:flex}.bookWrap{width:min(470px,100%);max-height:calc(100dvh - 30px);overflow:auto}.passbook{padding:24px 16px;background:#d5d0b8;color:#30382e;position:relative;border-radius:6px;box-shadow:0 14px 35px #0009,inset 0 0 35px #857c5755;font-family:'Courier New',monospace}.passbook:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.25;background:repeating-linear-gradient(0deg,transparent 0,transparent 7px,#857c6040 8px,transparent 9px)}.bookTitle{position:relative;text-align:center;font-size:10px;line-height:1.6;padding-bottom:19px}.bookTitle strong{display:block;font:700 21px Georgia,serif;margin:8px}.ledger{position:relative;width:100%;border-collapse:collapse;table-layout:fixed;font:bold clamp(9px,2.2vw,12px) 'Courier New',monospace}.ledger th,.ledger td{border:1px solid #69726680;padding:8px 2px;text-align:right;overflow-wrap:anywhere}.ledger th{background:#9ba38b66}.ledger th:first-child,.ledger td:first-child{text-align:left;width:24%}.latest{background:#acc09b66}.total{position:relative;text-align:center;margin-top:20px;font:bold 18px monospace}.total b{display:block;font-size:clamp(20px,5vw,28px);overflow-wrap:anywhere;margin-top:8px}.bookFoot{position:relative;border-top:1px solid #999e91;text-align:center;padding-top:12px;margin-top:18px;font:10px Georgia,serif}.modalButtons{display:flex;gap:8px;margin-top:11px}.modalButtons button{flex:1;padding:13px;background:#214c32;border:1px solid #dacda7;color:white;border-radius:6px}.hide{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b2d29;color:white;font-family:Arial,sans-serif}button{font:inherit;cursor:pointer;touch-action:manipulation}#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}#camerafeed{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none}#hud{position:fixed;inset:0;z-index:10;pointer-events:none}#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.chip{padding:10px 12px;background:#071a1be8;border:1px solid #64cfba88;border-radius:8px;font-size:12px}#status{font-size:11px;color:#b4e2d4;margin-top:5px;max-width:215px}#bottom{position:absolute;bottom:16px;left:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:9px}#settings{display:flex;gap:8px;pointer-events:auto}.small{padding:10px 13px;background:#123a32;color:white;border:1px solid #78ae9c;border-radius:8px}#panel{pointer-events:auto;width:min(340px,100%);padding:13px;background:#04121ef2;border:1px solid #21efdf;border-radius:10px;box-shadow:0 0 16px #00eddb33}#panelLabel{font:11px monospace;color:#63fff1;letter-spacing:1px;margin:1px 0 8px}#mirrorCanvas{width:100%;height:auto;display:block;border:1px solid #23e5df;cursor:pointer;touch-action:manipulation;aspect-ratio:4/3}#mirrorHint{color:#a9dcdf;font:11px/1.5 monospace;margin-top:7px;text-align:center}#startScreen,#loadingScreen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#07140ff2;padding:20px;text-align:center;pointer-events:auto}#startBox,#loadBox{width:min(420px,100%)}#startBox h1,#loadBox h1{font-size:48px;line-height:1;color:#b8ffd1}#startBox p{font-size:13px;line-height:1.7;color:#d0e8dc}.startBtn{display:block;width:100%;padding:15px;margin:9px 0;border:0;border-radius:9px;background:#b8ffd1;color:#12331f;font-weight:bold}.startBtn.secondary{background:#294938;color:white}#loadingScreen{display:none;z-index:70}#progress{font-size:42px;font-weight:bold}#track{height:8px;background:#31533e;border-radius:8px;overflow:hidden}#bar{width:0;height:100%;background:#b8ffd1}#loadInfo,#loadError{font-size:12px;margin-top:15px;color:#c4d8ce;overflow-wrap:anywhere}#loadError{display:none;color:#ffb4b4}#retry{display:none}#flash{position:absolute;inset:0;background:#fff3c4;opacity:0;transition:opacity .2s}#jackpot{position:absolute;top:20%;width:100%;text-align:center;font-size:clamp(35px,11vw,88px);font-weight:900;color:#ffe08b;text-shadow:0 0 22px #ffca58;opacity:0;transform:scale(.65);transition:.3s}#jackpot.show{opacity:1;transform:scale(1)}#cashUI{position:absolute;inset:0;display:none;pointer-events:none}#cashUI.active{display:block}#cashCounter{position:absolute;top:88px;left:50%;transform:translateX(-50%);background:#071d1be8;border:1px solid #aeebc0;padding:12px 20px;min-width:220px;text-align:center;border-radius:8px}#cashCounter small{font:11px monospace;color:#c0dfca}#collectedAmount{font:bold 26px monospace;color:#ffe8a6;margin-top:5px}#collectControls{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 24px));pointer-events:auto;display:flex;flex-direction:column;gap:10px}#sweepBtn{padding:16px 14px;background:linear-gradient(180deg,#ffe8a6,#f6ca62);color:#152216;border:2px solid #fff6d7;border-radius:12px;font-weight:900;touch-action:none;user-select:none;box-shadow:0 10px 24px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px}#sweepBtn .main{font-size:20px}#sweepBtn .sub{font:700 11px monospace;letter-spacing:1px;opacity:.82}#sweepBtn.pressed{background:#efba47;transform:translateY(2px)}#bankBtn{padding:14px;background:#123b2c;border:1px solid #e6d3ab;color:white;border-radius:7px;font-weight:bold}#bankModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:#081611ed;padding:15px;pointer-events:auto}#bankModal.open{display:flex}.bookWrap{width:min(470px,100%);max-height:calc(100dvh - 30px);overflow:auto}.passbook{padding:24px 16px;background:#d5d0b8;color:#30382e;position:relative;border-radius:6px;box-shadow:0 14px 35px #0009,inset 0 0 35px #857c5755;font-family:'Courier New',monospace}.passbook:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.25;background:repeating-linear-gradient(0deg,transparent 0,transparent 7px,#857c6040 8px,transparent 9px)}.bookTitle{position:relative;text-align:center;font-size:10px;line-height:1.6;padding-bottom:19px}.bookTitle strong{display:block;font:700 21px Georgia,serif;margin:8px}.ledger{position:relative;width:100%;border-collapse:collapse;table-layout:fixed;font:bold clamp(9px,2.2vw,12px) 'Courier New',monospace}.ledger th,.ledger td{border:1px solid #69726680;padding:8px 2px;text-align:right;overflow-wrap:anywhere}.ledger th{background:#9ba38b66}.ledger th:first-child,.ledger td:first-child{text-align:left;width:24%}.latest{background:#acc09b66}.total{position:relative;text-align:center;margin-top:20px;font:bold 18px monospace}.total b{display:block;font-size:clamp(20px,5vw,28px);overflow-wrap:anywhere;margin-top:8px}.bookFoot{position:relative;border-top:1px solid #999e91;text-align:center;padding-top:12px;margin-top:18px;font:10px Georgia,serif}.modalButtons{display:flex;gap:8px;margin-top:11px}.modalButtons button{flex:1;padding:13px;background:#214c32;border:1px solid #dacda7;color:white;border-radius:6px}.hide{display:none!important}
 
 
 /* Mobile UI: remove title overlay, compact collect controls, center ATM mirror */
@@ -23,7 +25,7 @@
 
 /* The LocAR webcam is a real HTML video behind a transparent Three.js canvas. */
 html,body{background:transparent!important}
-#stage{z-index:0;pointer-events:none}
+#stage{z-index:0;pointer-events:auto}
 #hud{z-index:10}
 body>video[data-ar-camera="true"]{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important;object-fit:cover!important;background:#000!important;z-index:1!important;pointer-events:none!important;transform:none!important}
 body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important;z-index:2!important;background:transparent!important;touch-action:none!important}
@@ -37,14 +39,14 @@ body>canvas[data-ar-overlay="true"]{position:fixed!important;inset:0!important;d
 </style>
 </head>
 <body>
-<div id="stage"></div>
+<div id="stage"><canvas id="camerafeed"></canvas></div>
 <div id="hud"><div id="flash"></div><div id="jackpot">JACKPOT!</div>
 <div id="top"><div class="chip"><b>MONEY RAIN ATM</b><div id="status">모드를 선택하세요.</div></div><div class="chip" id="modeLabel">READY</div></div>
 <div id="bottom"><div id="settings"><button id="soundBtn" class="small" type="button" aria-label="소리 켜기" title="소리 켜기">🔇</button></div>
 <div id="panel" class="hide"><div id="panelLabel">ATM DISPLAY / LIVE MIRROR</div><canvas id="mirrorCanvas" width="768" height="576"></canvas><div id="mirrorHint">ATM 화면 실시간 미러링 · 금액 선택 후 WITHDRAW</div></div></div>
 <div id="cashUI"><div id="cashCounter"><small>CASH COLLECTED</small><div id="collectedAmount">$0</div></div><div id="collectControls"><button id="sweepBtn"><span class="main">현금 쓸어담기</span><span class="sub">HOLD TO COLLECT CASH</span></button><button id="bankBtn">통장 잔고 조회</button></div></div>
-<div id="startScreen"><div id="startBox"><h1>MONEY<br>RAIN</h1><p>ATM을 터치하면 디지털 화면이 열립니다.<br>금액 선택 후 출금하고 현금을 모아보세요.</p><button id="localStart" class="startBtn secondary">내 위치에서 테스트</button><button id="gpsStart" class="startBtn">실제 위치 GPS AR</button><p>두 모드 모두 카메라·위치·방향 센서 권한이 필요합니다.<br>가까운 거리의 이동은 GPS 오차로 정확하지 않을 수 있습니다.</p></div></div></div>
-<div id="loadingScreen"><div id="loadBox"><h1>MONEY RAIN</h1><div id="progress">0%</div><div id="track"><div id="bar"></div></div><div id="loadInfo">파일 준비 중...</div><div id="loadError"></div><button id="retry" class="startBtn">다시 시도</button></div></div>
+<div id="startScreen"><div id="startBox"><h1>ATM</h1><p>ATM을 터치해 출금해 보세요.</p><button id="localStart" class="startBtn secondary">내 위치에서 테스트</button><button id="gpsStart" class="startBtn">실제 위치 GPS AR</button><p>테스트는 어디서든 가능하며, 실제 위치 모드는 지정 장소에서만 실행됩니다.</p></div></div></div>
+<div id="loadingScreen"><div id="loadBox"><h1>ATM</h1><div id="progress">0%</div><div id="track"><div id="bar"></div></div><div id="loadInfo">파일 준비 중...</div><div id="loadError"></div><button id="retry" class="startBtn">다시 시도</button></div></div>
 <div id="bankModal"><div class="bookWrap"><div class="passbook"><div class="bookTitle">DEPOSITOR'S COPY<br>PLEASE INFORM US OF ANY CHANGE OF ADDRESS<strong>LUCKY CASH SAVINGS</strong>PASSBOOK No. 000777</div><table class="ledger"><thead><tr><th>DATE</th><th>WITHDRAW</th><th>DEPOSIT</th><th>BALANCE</th></tr></thead><tbody><tr class="latest"><td>DEC-04-26</td><td>—</td><td id="earnedRow">$0</td><td id="runningRow">$0</td></tr><tr class="latest"><td>TOTAL</td><td>—</td><td>—</td><td id="finalRow">$0</td></tr></tbody></table><div class="total">TOTAL<b id="finalBalance">$0</b></div><div class="bookFoot">FICTIONAL AR GAME · NOT A REAL BANK ACCOUNT</div></div><div class="modalButtons"><button id="backToRain">돌아가기</button><button id="restartGame">다시 시작</button></div></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -55,7 +57,8 @@ const DOLLARS=[['dollar1.jpg',[.006,.20,.96,.65]],['dollar3.jpeg',[.028,.20,.95,
 const GPS_LAT=36.8507525,GPS_LNG=127.1520720,RAIN_RADIUS=8,SLOT_RATE=25,MAX_SLOT=85;
 const LOCAL_ATM_DISTANCE_METERS=0.85; // 테스트 시작 시 카메라 정면 약 85cm: 최초 한 번만 고정
 const RAIN_COUNT={10:65,100:160,1000:260};
-let scene,camera,renderer,controls,app,locar,root,atm,fit,screenPlane,screenTexture,screenContext,promoVideo,embeddedScreenMesh;
+let scene,camera,renderer,root,atm,fit,screenPlane,screenTexture,screenContext,promoVideo,embeddedScreenMesh;
+let xrAnchored=false,xrInitResolve,xrInitReject;
 let mode='',running=false,starting=false,ready=false,gpsInRange=false,amount=1000,phase='ready',screenOpen=false;
 let targetLatitude=GPS_LAT,targetLongitude=GPS_LNG;
 let arGroundOffset=-1.4,soundEnabled=false,audioContext=null,assets={},billMaterials=[],slotBills=[],rainBills=[];
@@ -82,96 +85,82 @@ function jackpotSound(){[523,659,784,1047,1318].forEach((f,i)=>delay(()=>beep(f,
 $('soundBtn').onclick=async()=>{soundEnabled=!soundEnabled;$('soundBtn').textContent=soundEnabled?'🔊':'🔇';$('soundBtn').setAttribute('aria-label',soundEnabled?'소리 끄기':'소리 켜기');$('soundBtn').title=soundEnabled?'소리 끄기':'소리 켜기';if(promoVideo){promoVideo.muted=!soundEnabled;promoVideo.volume=.7;if(soundEnabled)promoVideo.play().catch(console.warn)}if(soundEnabled){try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume()}catch(e){console.warn(e)}beep(830,.16);delay(()=>beep(1245,.17),125)}};
 function lights(s){s.add(new THREE.HemisphereLight(0xffffff,0x405244,2));const d=new THREE.DirectionalLight(0xffffff,2.5);d.position.set(2,5,4);s.add(d)}
 function distanceMeters(a,b,c,d){const rad=Math.PI/180,dl=(c-a)*rad,dn=(d-b)*rad;const k=Math.sin(dl/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(dn/2)**2;return 12742000*Math.atan2(Math.sqrt(k),Math.sqrt(1-k))}
+// GPS is only an entry gate. World movement and orbiting are tracked by SLAM.
+async function verifyLocation(){
+  if(mode==='local'){gpsInRange=true;return}
+  if(!navigator.geolocation)throw Error('위치 확인을 지원하지 않는 브라우저입니다.');
+  progress(90,'전시 위치 확인 중');
+  const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:18000,maximumAge:0}));
+  const c=pos.coords,d=distanceMeters(c.latitude,c.longitude,GPS_LAT,GPS_LNG);
+  if(d>50)throw Error('현재 설치 좌표에서 약 '+Math.round(d)+'m 떨어져 있습니다. 지정 장소 50m 이내에서 실행하세요. GPS 오차가 있을 수 있습니다.');
+  gpsInRange=true;
+}
+function waitXR8(){
+  return new Promise((resolve,reject)=>{
+    if(window.XR8)return resolve(window.XR8);
+    const done=()=>{clearTimeout(timeout);window.XR8?resolve(window.XR8):reject(Error('8th Wall AR 엔진 로딩 실패'))};
+    window.addEventListener('xrloaded',done,{once:true});
+    const timeout=setTimeout(()=>{window.removeEventListener('xrloaded',done);reject(Error('SLAM 엔진을 불러오지 못했습니다. 네트워크와 브라우저를 확인하세요.'))},20000);
+  });
+}
+function placeRootOnce(){
+  if(xrAnchored || !camera || !root)return;
+  camera.updateMatrixWorld(true);
+  const here=new THREE.Vector3();camera.getWorldPosition(here);
+  const forward=new THREE.Vector3();camera.getWorldDirection(forward);
+  forward.y=0;
+  if(forward.lengthSq()<.0001)forward.set(0,0,-1);
+  forward.normalize();
+  // One-time 1.3 m placement, not a camera-following parent or billboard.
+  root.position.copy(here).addScaledVector(forward,1.3);
+  root.position.y=here.y-1.4;
+  root.rotation.set(0,Math.atan2(-forward.x,-forward.z),0);
+  root.visible=true;
+  xrAnchored=true;
+  status('ATM 위치 고정 · 주변을 걸으며 관찰하세요');
+  $('loadInfo').textContent='공간 고정 완료';
+}
 async function setupAR(){
-  progress(91,'카메라 및 GPS 초기 위치 확인 중');
-  if(!navigator.geolocation)throw Error('이 브라우저는 GPS 위치 기능을 지원하지 않습니다.');
-  const LocAR=await import('https://unpkg.com/locar@0.2.12/dist/locar.es.js');
-  app=new LocAR.App({cameraOptions:{hFov:80,near:.1,far:1000},videoConstraints:{video:{facingMode:'environment'}},gpsOptions:{gpsMinAccuracy:30,gpsMinDistance:0.5},deviceOrientationOptions:{enabled:true,enablePermissionDialog:true}});
-  // LocAR creates a <video> with z-index:-100 by default. Our old opaque page
-  // hid it. Put the feed behind a transparent renderer, ABOVE the page background.
-  const webcam=app.webcam.video;
-  if(!webcam)throw Error('카메라 영상 요소를 만들지 못했습니다.');
-  webcam.dataset.arCamera='true';webcam.muted=true;webcam.playsInline=true;
-  app.renderer.domElement.dataset.arOverlay='true';
-  app.renderer.setClearColor(0x000000,0);
-  locar=await app.start();scene=app.scene;camera=app.camera;renderer=app.renderer;
-  scene.background=null;lights(scene);
-  // Sensor permission and camera permission are independent. Confirm that
-  // the actual rear-camera video is playing, not just the Three.js game canvas.
-  if(webcam.readyState<2){await Promise.race([
-    new Promise((resolve,reject)=>{webcam.addEventListener('loadeddata',resolve,{once:true});webcam.addEventListener('error',()=>reject(Error('카메라 영상 재생 실패')),{once:true})}),
-    new Promise((_,reject)=>setTimeout(()=>reject(Error('카메라 영상이 시작되지 않았습니다. Safari/Chrome의 카메라 권한을 확인하세요.')),12000))
-  ])}
-  await webcam.play().catch(()=>{throw Error('카메라 재생이 차단되었습니다. 브라우저 카메라 권한을 확인하세요.')});
-  root=new THREE.Group();
-  // Do not call locar.add() until the first gpsupdate has established its origin.
-  let positioned=false;
-  let initialResolve,initialReject;
-  const initialGps=new Promise((resolve,reject)=>{initialResolve=resolve;initialReject=reject});
-  locar.on('gpsupdate',ev=>{
-    const p=ev?.position?.coords;
-    if(!p)return;
-    if(!positioned){
+  await verifyLocation();
+  progress(92,'공간 추적 엔진 연결 중');
+  const XR8=await waitXR8();
+  // 8th Wall Threejs camera pipeline uses this exact Three.js instance.
+  window.THREE=THREE;
+  XR8.XrController.configure({disableWorldTracking:false,scale:'absolute'});
+  let started=false;
+  const sceneModule={
+    name:'atm-world-anchor',
+    onStart:({canvas})=>{
       try{
-        // 두 모드는 동일한 AR 및 게임 로직을 사용하며 배치 좌표만 다릅니다.
-        // GPS 원점을 받은 다음 목표 좌표를 결정해야 LocAR 배치가 정상 작동합니다.
-        if(mode==='local'){
-          // Bind the ATM to a fixed world position once. LocAR supplies the GPS
-          // origin, but the initial 0.85m offset follows the camera's heading,
-          // not north and not any subsequent camera movement.
-          targetLatitude=p.latitude;
-          targetLongitude=p.longitude;
-          locar.add(root,targetLongitude,targetLatitude,0);
-          camera.updateMatrixWorld(true);
-          const forward=new THREE.Vector3();
-          camera.getWorldDirection(forward);
-          forward.y=0;
-          if(forward.lengthSq()<.001)forward.set(0,0,-1);
-          forward.normalize();
-          // Use the first GPS fix as the immutable world-space anchor.
-          // Camera movement after this point is controlled by LocAR only.
-          const initialWorld=locar.lonLatToWorldCoords(p.longitude,p.latitude);
-          if(!initialWorld||!initialWorld.every(Number.isFinite))throw Error('Initial GPS world coordinate unavailable');
-          root.position.x=initialWorld[0]+forward.x*LOCAL_ATM_DISTANCE_METERS;
-          root.position.z=initialWorld[1]+forward.z*LOCAL_ATM_DISTANCE_METERS;
-          // The front face of the ATM looks toward the viewer at placement.
-          root.rotation.y=Math.atan2(-forward.x,-forward.z);
-        }else{
-          targetLatitude=GPS_LAT;
-          targetLongitude=GPS_LNG;
-          locar.add(root,targetLongitude,targetLatitude,0);
-        }
-        // Preserve the current camera-height-based ground placement.
-        root.position.y=arGroundOffset;
-        positioned=true;
-        initialResolve();
-      }catch(error){initialReject(error);return}
-    }
-    {
-      const d=mode==='local' ? LOCAL_ATM_DISTANCE_METERS : distanceMeters(p.latitude,p.longitude,targetLatitude,targetLongitude);
-      // The local anchor is frozen after initial placement; GPS distance only gates the actual site.
-      gpsInRange=mode==='local'||d<=50;
-      root.visible=gpsInRange;
-      status(mode==='local'?'테스트 모드 · ATM 최초 위치 고정 · GPS 이동 반영 중':
-        gpsInRange?'ATM까지 약 '+Math.round(d)+'m':'지정 위치에서 '+Math.round(d)+'m 떨어져 있습니다');
-    }
-  });
-  locar.on('gpserror',error=>{
-    const code=error?.code;
-    const message=code===1?'위치 권한이 거부되었습니다. 브라우저 설정에서 위치 접근을 허용하세요.':
-      code===2?'GPS 신호를 받지 못했습니다. 야외에서 다시 시도하세요.':
-      code===3?'GPS 위치 확인 시간이 초과되었습니다.':'GPS 오류: '+(error?.message||code||'알 수 없음');
-    status(message);
-    if(!positioned)initialReject(new Error(message));
-  });
-  // Register handlers first, then begin GPS tracking.
-  locar.startGps();
-  let timeoutHandle;
-  try{
-    await Promise.race([initialGps,new Promise((_,reject)=>{
-      timeoutHandle=setTimeout(()=>reject(new Error('GPS 초기 위치를 확인하지 못했습니다. 위치 권한과 GPS 신호를 확인하고 다시 시도하세요.')),30000);
-    })]);
-  }finally{clearTimeout(timeoutHandle)}
+        ({scene,camera,renderer}=XR8.Threejs.xrScene());
+        scene.background=null;
+        camera.position.set(0,1.4,0);
+        XR8.XrController.updateCameraProjectionMatrix({origin:camera.position,facing:camera.quaternion});
+        lights(scene);
+        root=new THREE.Group();root.visible=false;scene.add(root);
+        build();
+        started=true;
+        xrInitResolve();
+      }catch(e){xrInitReject(e)}
+    },
+    onUpdate:({processCpuResult})=>{
+      if(!started || xrAnchored)return;
+      const reality=processCpuResult?.reality;
+      if(reality?.trackingStatus==='NORMAL')placeRootOnce();
+    },
+    onException:(error)=>{console.error('XR8 pipeline error:',error);if(!started)xrInitReject(error)},
+  };
+  const initialized=new Promise((resolve,reject)=>{xrInitResolve=resolve;xrInitReject=reject});
+  XR8.addCameraPipelineModules([
+    XR8.GlTextureRenderer.pipelineModule(),
+    XR8.Threejs.pipelineModule(),
+    XR8.XrController.pipelineModule(),
+    sceneModule,
+  ]);
+  const canvas=$('camerafeed');
+  XR8.run({canvas,allowedDevices:XR8.XrConfig.device().MOBILE});
+  await Promise.race([initialized,new Promise((_,reject)=>setTimeout(()=>reject(Error('AR 카메라 초기화 시간 초과. Safari 또는 Chrome으로 열어 주세요.')),20000))]);
+  status('주변 바닥과 벽을 천천히 비춰 공간을 인식시켜 주세요');
 }
 function contactShadow(){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');const grad=ctx.createRadialGradient(128,128,12,128,128,127);grad.addColorStop(0,'rgba(0,0,0,.52)');grad.addColorStop(.38,'rgba(0,0,0,.34)');grad.addColorStop(.72,'rgba(0,0,0,.10)');grad.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,256,256);const texture=new THREE.CanvasTexture(canvas);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.23),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(0,.008,0);mesh.renderOrder=1;root.add(mesh)}
 function makeWearMap(){if(makeWearMap.shared)return makeWearMap.shared;const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),data=g.createImageData(256,256);let seed=1977;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<data.data.length;i+=4){const n=Math.floor(160+rnd()*85);data.data[i]=data.data[i+1]=data.data[i+2]=n;data.data[i+3]=255}g.putImageData(data,0,0);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);makeWearMap.shared=t;return t}
@@ -287,7 +276,7 @@ $('bankBtn').onclick=bank;$('backToRain').onclick=()=>$('bankModal').classList.r
 function reset(){timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready';screenOpen=false;slotRunning=false;slotAccumulator=0;sweepAccumulator=0;slotBills.forEach(b=>{b.active=false;b.mesh.visible=false});rainBills.forEach(b=>root?.remove(b.mesh));rainBills=[];collected=0;$('collectedAmount').textContent='$0';$('cashUI').classList.remove('active');$('panel').classList.add('hide');$('bankModal').classList.remove('open');$('jackpot').classList.remove('show');$('flash').style.opacity='0';drawScreen();status('ATM을 터치하세요')}
 
 function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSlot(dt);updateRain(dt);updateSweep(dt);}
-async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(95,'ATM 화면 생성 중');build();progress(100,'READY');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
+async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(100,'공간 인식 준비');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
 $('localStart').onclick=()=>start('local');$('gpsStart').onclick=()=>start('gps');$('retry').onclick=()=>location.reload();
 </script>
 </body>

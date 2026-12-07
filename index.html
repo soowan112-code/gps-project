@@ -61,51 +61,9 @@ let targetLatitude=GPS_LAT,targetLongitude=GPS_LNG;
 let arGroundOffset=-1.4,soundEnabled=false,audioContext=null,assets={},billMaterials=[],slotBills=[],rainBills=[];
 let slotRunning=false,slotAccumulator=0,elapsed=0,rainStarted=0,collected=0,sweeping=false,sweepAccumulator=0,timers=[];
 const loader=new GLTFLoader(),textureLoader=new THREE.TextureLoader(),clock=new THREE.Clock();
-// LocAR moves the camera every time the phone reports a GPS fix. Keep the
-// object anchored in world space; filter the camera position in ONE place.
-// Near-field tracking is approximate with GPS: no visual SLAM is available.
-const GPS_DEADBAND_METERS=2.8;
-const GPS_MAX_REASONABLE_JUMP=20;
-const GPS_CAMERA_LERP=1.35;
-let anchorCameraXZ=null,filteredCameraXZ=null,lastAcceptedFix=null;
-let lastGpsFixTime=0;
-function stabilizeGps(p){
-  if(!camera||!locar||!Number.isFinite(p?.latitude)||!Number.isFinite(p?.longitude))return;
-  let xy;
-  try{xy=locar.lonLatToWorldCoords(p.longitude,p.latitude)}catch(e){return}
-  if(!xy||!xy.every(Number.isFinite))return;
-  const reported=new THREE.Vector2(xy[0],xy[1]);
-  if(!anchorCameraXZ){
-    anchorCameraXZ=reported.clone();
-    filteredCameraXZ=reported.clone();
-    lastAcceptedFix={lat:p.latitude,lng:p.longitude};
-    lastGpsFixTime=Date.now();
-    camera.position.x=reported.x;
-    camera.position.z=reported.y;
-    return;
-  }
-  const move=distanceMeters(lastAcceptedFix.lat,lastAcceptedFix.lng,p.latitude,p.longitude);
-  const accuracy=Number.isFinite(p.accuracy)?p.accuracy:100;
-  const interval=Math.max(1,(Date.now()-lastGpsFixTime)/1000);
-  // Ignore small random GPS wander, low-quality jumps and implausible changes.
-  // A sustained real walk greater than the deadband is allowed to move the camera.
-  if(move>=GPS_DEADBAND_METERS &&
-      !(accuracy>25&&move<Math.min(accuracy*.7,25)) &&
-      !(move>GPS_MAX_REASONABLE_JUMP&&move/interval>4)){
-    lastAcceptedFix={lat:p.latitude,lng:p.longitude};
-    anchorCameraXZ.copy(reported);
-    lastGpsFixTime=Date.now();
-  }
-  camera.position.x=filteredCameraXZ.x;
-  camera.position.z=filteredCameraXZ.y;
-}
-function updateStableCamera(dt){
-  if(!camera||!anchorCameraXZ||!filteredCameraXZ)return;
-  const alpha=1-Math.exp(-GPS_CAMERA_LERP*dt);
-  filteredCameraXZ.lerp(anchorCameraXZ,alpha);
-  camera.position.x=filteredCameraXZ.x;
-  camera.position.z=filteredCameraXZ.y;
-}
+// Let LocAR own camera movement. Do not overwrite camera.position on GPS updates
+// or in the animation loop: a 2.8m deadband blocks real short walks.
+// The ATM root is placed once; it never follows the moving phone.
 
 const billGeometry=new THREE.PlaneGeometry(.245,.104),raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const mirrorContext=$('mirrorCanvas').getContext('2d');
@@ -153,7 +111,6 @@ async function setupAR(){
   locar.on('gpsupdate',ev=>{
     const p=ev?.position?.coords;
     if(!p)return;
-    stabilizeGps(p);
     if(!positioned){
       try{
         // 두 모드는 동일한 AR 및 게임 로직을 사용하며 배치 좌표만 다릅니다.
@@ -171,8 +128,12 @@ async function setupAR(){
           forward.y=0;
           if(forward.lengthSq()<.001)forward.set(0,0,-1);
           forward.normalize();
-          root.position.x=filteredCameraXZ.x+forward.x*LOCAL_ATM_DISTANCE_METERS;
-          root.position.z=filteredCameraXZ.y+forward.z*LOCAL_ATM_DISTANCE_METERS;
+          // Use the first GPS fix as the immutable world-space anchor.
+          // Camera movement after this point is controlled by LocAR only.
+          const initialWorld=locar.lonLatToWorldCoords(p.longitude,p.latitude);
+          if(!initialWorld||!initialWorld.every(Number.isFinite))throw Error('Initial GPS world coordinate unavailable');
+          root.position.x=initialWorld[0]+forward.x*LOCAL_ATM_DISTANCE_METERS;
+          root.position.z=initialWorld[1]+forward.z*LOCAL_ATM_DISTANCE_METERS;
           // The front face of the ATM looks toward the viewer at placement.
           root.rotation.y=Math.atan2(-forward.x,-forward.z);
         }else{
@@ -325,7 +286,7 @@ function bank(){if(phase!=='rain')return;stopSweep();const total=collected;$('ea
 $('bankBtn').onclick=bank;$('backToRain').onclick=()=>$('bankModal').classList.remove('open');$('restartGame').onclick=reset;
 function reset(){timers.forEach(clearTimeout);timers=[];stopSweep();phase='ready';screenOpen=false;slotRunning=false;slotAccumulator=0;sweepAccumulator=0;slotBills.forEach(b=>{b.active=false;b.mesh.visible=false});rainBills.forEach(b=>root?.remove(b.mesh));rainBills=[];collected=0;$('collectedAmount').textContent='$0';$('cashUI').classList.remove('active');$('panel').classList.add('hide');$('bankModal').classList.remove('open');$('jackpot').classList.remove('show');$('flash').style.opacity='0';drawScreen();status('ATM을 터치하세요')}
 
-function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateStableCamera(dt);updateSlot(dt);updateRain(dt);updateSweep(dt);}
+function animate(){if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSlot(dt);updateRain(dt);updateSweep(dt);}
 async function start(selectedMode='gps'){if(running||starting)return;starting=true;mode=selectedMode;$('loadingScreen').style.display='flex';$('loadError').style.display='none';progress(0,'파일 준비 중');try{await preload();await setupAR();progress(95,'ATM 화면 생성 중');build();progress(100,'READY');running=true;clock.start();animate();$('startScreen').classList.add('hide');$('loadingScreen').style.display='none'}catch(e){failure(e);starting=false}}
 $('localStart').onclick=()=>start('local');$('gpsStart').onclick=()=>start('gps');$('retry').onclick=()=>location.reload();
 </script>
